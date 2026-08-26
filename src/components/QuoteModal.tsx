@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, CheckCircle, ShieldAlert, ArrowRight, ArrowLeft, Send, Sparkles } from 'lucide-react';
-import type { QuoteFormData } from '../types';
+import { QuoteFormData } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
 interface QuoteModalProps {
@@ -28,7 +28,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
     dimensions: '',
     isDangerousGoods: false,
     imoClass: '',
-    urgency: 'Prioritário (24-48h)',
+    urgency: 'Standard (3-7 dias)' as const,
     comments: '',
   });
   const [submitted, setSubmitted] = useState(false);
@@ -64,35 +64,15 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   };
 
   const getStepTitle = (s: number) => {
-    if (s === 1) {
-      if (language === 'en') return 'Service Type';
-      if (language === 'fr') return 'Type de Service';
-      return 'Tipo de Operação';
-    }
-    if (s === 2) {
-      if (language === 'en') return 'Cargo & Route';
-      if (language === 'fr') return 'Cargaison & Trajet';
-      return 'Carga & Rota';
-    }
-    if (s === 3) {
-      if (language === 'en') return 'Contact';
-      if (language === 'fr') return 'Contact';
-      return 'Contacto';
-    }
+    if (s === 1) return t('serviceTypeStep') || 'Service Type';
+    if (s === 2) return t('cargoRouteStep') || 'Cargo & Route';
+    if (s === 3) return t('contactStep') || 'Contact';
     return '';
   };
 
-  const getNextLabel = () => {
-    if (language === 'en') return 'Next';
-    if (language === 'fr') return 'Suivant';
-    return 'Avançar';
-  };
+  const getNextLabel = () => t('next') || 'Next';
 
-  const getBackLabel = () => {
-    if (language === 'en') return 'Back';
-    if (language === 'fr') return 'Retour';
-    return 'Voltar';
-  };
+  const getBackLabel = () => t('back') || 'Back';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1F44]/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -241,7 +221,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                       Nível de Urgência Operacional:
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                      {([t('quoteOptUrgency1'), t('quoteOptUrgency2'), t('quoteOptUrgency3')] as const).map((urg) => (
+                      {(['Standard (3-7 dias)', 'Prioritário (24-48h)', 'Hot-Shot Crítico (< 24h)'] as const).map((urg) => (
                         <button
                           key={urg}
                           type="button"

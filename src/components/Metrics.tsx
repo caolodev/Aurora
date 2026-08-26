@@ -1,6 +1,7 @@
 import React from 'react';
 import { Reveal } from './Reveal';
 import { useLanguage } from '../context/LanguageContext';
+import { AnimatedCounter } from './ui/animated-counter';
 
 export const Metrics: React.FC = () => {
   const { metricsData } = useLanguage();
@@ -17,15 +18,14 @@ export const Metrics: React.FC = () => {
               as="div"
               delay={idx * 60}
               key={idx}
-              className={`flex flex-col ${idx !== 0 ? 'pt-6 md:pt-0 md:pl-6' : ''} ${
+              className={`flex flex-col text-left ${idx !== 0 ? 'pt-6 md:pt-0 md:pl-6' : ''} ${
                 idx === metricsData.length - 1 ? 'col-span-2 md:col-span-1' : ''
               }`}
             >
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white mb-2 font-data">
-                <span className="text-[#38B6FF]">{item.value.startsWith('+') ? '+' : ''}</span>
-                <span>{item.value.replace('+', '')}</span>
+              <div className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-2 font-mono">
+                <AnimatedCounter value={item.value} />
               </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-1 font-mono">
                 {item.label}
               </div>
               <div className="text-[11px] text-slate-400 font-normal leading-relaxed">

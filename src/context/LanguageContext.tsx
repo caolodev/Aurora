@@ -1,14 +1,14 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { TRANSLATIONS } from "../data/translations";
-import * as translationsData from "../data/translations";
 import {
   getLocalizedMetrics,
   getLocalizedServices,
   getLocalizedTransportCycle,
   getLocalizedAssets,
   getLocalizedProjects,
+  getLocalizedNews,
 } from "../data/translations";
-import type {
+import {
   MetricItem,
   ServiceItem,
   TransportStep,
@@ -23,7 +23,7 @@ type Language = "pt" | "en" | "fr";
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: keyof (typeof TRANSLATIONS)["pt"]) => string;
+  t: (key: string) => string;
   metricsData: MetricItem[];
   servicesData: ServiceItem[];
   transportCycleSteps: TransportStep[];
@@ -63,7 +63,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
     document.documentElement.lang = language;
   }, [language]);
 
-  const t = (key: keyof (typeof TRANSLATIONS)["pt"]): string => {
+  const t = (key: string): string => {
     const dict = TRANSLATIONS[language] || TRANSLATIONS["pt"];
     return (
       (dict as any)[key] || (TRANSLATIONS["pt"] as any)[key] || String(key)
@@ -74,21 +74,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
   const servicesData = getLocalizedServices(language);
   const transportCycleSteps = getLocalizedTransportCycle(language);
   const operationalAssets = getLocalizedAssets(language);
-  const localizedCertifications = (
-    translationsData as unknown as {
-      getLocalizedCertifications?: (lang: Language) => Certification[];
-    }
-  ).getLocalizedCertifications;
-  const certificationsData = localizedCertifications
-    ? localizedCertifications(language)
-    : [];
   const projectCases = getLocalizedProjects(language);
-  const localizedNews = (
-    translationsData as unknown as {
-      getLocalizedNews?: (lang: Language) => NewsArticle[];
-    }
-  ).getLocalizedNews;
-  const newsArticles = localizedNews ? localizedNews(language) : [];
+  const certificationsData: Certification[] = [];
+  const localizedNews = getLocalizedNews
+    ? getLocalizedNews(language)
+    : [];
+  const newsArticles = localizedNews ? localizedNews : [];
 
   return (
     <LanguageContext.Provider

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Phone, ShieldCheck, ChevronDown, ChevronRight, ArrowRight } from 'lucide-react';
-import logoAsset from '../assets/logo.png'; // ajusta este caminho conforme a tua estrutura de pastas
-import type { PageId } from '../types';
+import { AbsLogo } from './AbsLogo';
+import { PageId } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { routes } from '../lib/routes';
 
 interface HeaderProps {
   onNavigate: (page: PageId) => void;
@@ -50,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
           right: 12px;
           bottom: 4px;
           height: 1.5px;
-          background: #38B6FF;
+          background: #1E5EFF;
           transform: scaleX(0);
           transform-origin: left;
           transition: transform 0.25s ease;
@@ -130,19 +131,11 @@ export const Header: React.FC<HeaderProps> = ({
             className="focus:outline-none focus:ring-2 focus:ring-[#1E5EFF]/40 text-left"
             aria-label="ABS Início"
           >
-            <img
-              src={logoAsset}
-              alt="ABS - All Brokerage Solutions"
-              className="h-9 lg:h-10 w-auto object-contain"
-            />
+            <img src={'/logo.png'} alt="Logotipo da ABS" />
           </button>
 
           <nav className="hidden lg:flex items-center">
-            <button onClick={() => handleNavClick('home')} className={navLinkClass()}>
-              {t('navHome')}
-            </button>
-
-            <div className="relative group">
+                        <div className="relative group">
               <button className={navLinkClass('flex items-center gap-1')}>
                 <span>{t('navCompany')}</span>
                 <ChevronDown className="w-3 h-3 opacity-70" />
@@ -174,11 +167,11 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="dropdown-panel absolute left-0 mt-px w-64 bg-white border border-slate-200 border-t-2 border-t-[#1E5EFF] shadow-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-150 z-50">
                 {[
                   { id: 'services' as PageId, label: t('navAllServices') },
-                  { id: 'operations' as PageId, label: t('navOpsCapacity') },
-                  { id: 'coverage' as PageId, label: t('navGeoCoverage') },
+                  { id: 'services' as PageId, label: t('navOpsCapacity') },
+                  { id: 'services' as PageId, label: t('navGeoCoverage') },
                 ].map((item) => (
                   <button
-                    key={item.id}
+                    key={item.id + item.label}
                     onClick={() => handleNavClick(item.id)}
                     className="group/item w-full flex items-center justify-between text-left px-4 py-2.5 text-xs font-semibold uppercase text-slate-700 hover:text-[#1E5EFF] hover:bg-slate-50 border-b border-slate-100 last:border-0 transition-colors"
                   >
@@ -192,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button onClick={() => handleNavClick('projects')} className={navLinkClass()}>
               {t('navProjects')}
             </button>
-            <button onClick={() => handleNavClick('news')} className={navLinkClass()}>
+            <button onClick={() => handleNavClick('insights')} className={navLinkClass()}>
               {t('navInsights')}
             </button>
             <button onClick={() => handleNavClick('contact')} className={navLinkClass()}>
@@ -295,10 +288,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <button onClick={() => handleNavClick('services')} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-600 hover:text-[#1E5EFF]">
                       {t('navAllServices')}
                     </button>
-                    <button onClick={() => handleNavClick('operations')} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-600 hover:text-[#1E5EFF]">
+                    <button onClick={() => handleNavClick('services')} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-600 hover:text-[#1E5EFF]">
                       {t('navOpsCapacity')}
                     </button>
-                    <button onClick={() => handleNavClick('coverage')} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-600 hover:text-[#1E5EFF]">
+                    <button onClick={() => handleNavClick('services')} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-600 hover:text-[#1E5EFF]">
                       {t('navGeoCoverage')}
                     </button>
                   </div>
@@ -314,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
 
               <button
-                onClick={() => handleNavClick('news')}
+                onClick={() => handleNavClick('insights')}
                 className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
               >
                 <span>{t('navInsights')}</span>

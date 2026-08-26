@@ -1,4 +1,4 @@
-import type {
+import {
   ServiceItem,
   TransportStep,
   MetricItem,
@@ -921,6 +921,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
     return [
       {
         id: 'transporte-offshore',
+        slug: 'transporte-offshore',
         number: '01',
         title: 'Offshore Transport',
         shortDesc: 'Movement and delivery of materials and equipment to platforms, FPSOs, and drilling rigs.',
@@ -939,6 +940,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'transporte-terrestre',
+        slug: 'transporte-terrestre',
         number: '02',
         title: 'Specialized Land Transport',
         shortDesc: 'Direct and secure link between industrial assets, logistic bases, and port terminals.',
@@ -957,6 +959,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'project-cargo',
+        slug: 'project-cargo',
         number: '03',
         title: 'Project Cargo',
         shortDesc: 'Customized logistics operations and cargo projects of high technical complexity.',
@@ -975,6 +978,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'heavy-oversized-cargo',
+        slug: 'heavy-oversized-cargo',
         number: '04',
         title: 'Heavy / Oversized Cargo',
         shortDesc: 'Equipment of massive size, extraordinary weight, and non-standard industrial dimensions.',
@@ -993,6 +997,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'armazenamento-logistica',
+        slug: 'armazenamento-logistica',
         number: '05',
         title: 'Warehousing & Integrated Logistics',
         shortDesc: 'Management, technical inventory, and material handling in support bases and free zones.',
@@ -1011,6 +1016,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'solucoes-personalizadas',
+        slug: 'solucoes-personalizadas',
         number: '06',
         title: 'Customized Solutions & Hot-Shot',
         shortDesc: 'Emergency 24/7 response service to prevent non-productive downtime on active rigs.',
@@ -1033,6 +1039,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
     return [
       {
         id: 'transporte-offshore',
+        slug: 'transporte-offshore',
         number: '01',
         title: 'Transport Offshore',
         shortDesc: 'Mouvement et livraison de matériels et équipements pour plateformes, FPSO et navires de forage.',
@@ -1051,6 +1058,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'transporte-terrestre',
+        slug: 'transporte-terrestre',
         number: '02',
         title: 'Transport Terrestre Spécialisé',
         shortDesc: 'Liaison directe et sécurisée entre les sites industriels, bases logistiques et terminais portuaires.',
@@ -1069,6 +1077,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'project-cargo',
+        slug: 'project-cargo',
         number: '03',
         title: 'Cargaison de Projet',
         shortDesc: 'Opérations logistiques personnalisées et cargaisons de projet d\'une grande complexité technique.',
@@ -1087,6 +1096,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'heavy-oversized-cargo',
+        slug: 'heavy-oversized-cargo',
         number: '04',
         title: 'Cargaisons Lourdes et Hors Gabarit',
         shortDesc: 'Équipements de taille massive, de poids extraordinaire et de dimensions industrielles hors normes.',
@@ -1105,6 +1115,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'armazenamento-logistica',
+        slug: 'armazenamento-logistica',
         number: '05',
         title: 'Entreposage & Logistique Intégrée',
         shortDesc: 'Gestion, inventaire technique et manutention de matériel dans les bases de soutien et les zones franches.',
@@ -1123,6 +1134,7 @@ export const getLocalizedServices = (lang: 'pt' | 'en' | 'fr'): ServiceItem[] =>
       },
       {
         id: 'solucoes-personalizadas',
+        slug: 'solucoes-personalizadas',
         number: '06',
         title: 'Solutions Sur Mesure & Hot-Shot',
         shortDesc: 'Service d\'urgence 24/7 pour éviter les arrêts non productifs sur les installations de forage actives.',
@@ -1327,14 +1339,14 @@ export const getLocalizedAssets = (lang: 'pt' | 'en' | 'fr'): OperationalAsset[]
         id: 'bases-logisticas',
         title: 'Bases de Soutien & Entrepôts',
         capacity: '85 000 m² de Surface Totale',
-        description: 'Complexes logistiques intégrés près des grands ports avec postes d\'accostage privés et entrepôts sous douane.',
+        description: "Complexes logistiques intégrés près des grands ports avec postes d'accostage privés et entrepôts sous douane.",
         icon: 'Building2',
-        features: ['Parcs pavés avec drainage pour tubes', 'Entrepôts climatisés sous WMS', 'Surveillance armée 24/7 & CCTV IP', 'Zones franches & entrepôt sous douane']
+        features: ['Parcs pavés avec drainage pour tubes', 'Entrepôts climatisés sous WMS', 'Surveillance armée 24/7 & CCTV IP', "Zones franches & entrepôt sous douane"]
       },
       {
         id: 'equipamento-elevacao',
         title: 'Équipements de Levage Certifiés',
-        capacity: 'Capacité jusqu\'à 600 Tonnes',
+        capacity: "Capacité jusqu'à 600 Tonnes",
         description: 'Grues mobiles, reach stackers lourds et accessoires de gréement inspectés à 100% selon la norme LOLER.',
         icon: 'Compass',
         features: ['Grues télescopiques Liebherr', 'Cages et paniers de levage certifiés DNV 2.7-1', 'Dyna-mètres sans fil pour étalonnage', 'Inspections semestrielles par tiers']
@@ -1351,6 +1363,7 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'ISO 9001:2015',
         title: 'Quality Management System',
         category: 'Operational Quality',
+        status: 'Ativo' as const,
         description: 'Audit and strict compliance across all forwarding, transport, and logistics processes.',
         issuer: 'Bureau Veritas',
         scope: 'Global scope for cargo handling and international freight forwarding'
@@ -1359,6 +1372,7 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'ISO 14001:2015',
         title: 'Environmental Management System',
         category: 'Sustainability',
+        status: 'Ativo' as const,
         description: 'Carbon footprint minimization, wastewater treatment, and pollution prevention in coastal waters.',
         issuer: 'DNV-GL',
         scope: 'Port operations, logistics storage yards, and maritime fleet support'
@@ -1367,14 +1381,16 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'ISO 45001:2018',
         title: 'Occupational Health and Safety',
         category: 'HSE & Safety',
+        status: 'Ativo' as const,
         description: 'Gold standard for hazard elimination, Zero Accident culture, and protection of all personnel.',
-        issuer: 'Lloyd’s Register',
+        issuer: "Lloyd's Register",
         scope: 'All operational bases, road logistics routes, and offshore work fronts'
       },
       {
         code: 'DNV 2.7-1 / EN 12079',
         title: 'Offshore Containerization',
         category: 'Maritime Compliance',
+        status: 'Auditado 2026' as const,
         description: 'Approval of cargo carrying units, baskets, and containers for dynamic offshore lifting.',
         issuer: 'Det Norske Veritas',
         scope: 'Dry cargo containers, chemical tanks, and tubular transportation baskets'
@@ -1383,6 +1399,7 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'IMDG Code / IATA DGR',
         title: 'Dangerous Goods Transport',
         category: 'Regulatory Compliance',
+        status: 'Renovação Contínua' as const,
         description: 'Certified experts for the classification, packaging, and shipping of hazardous substances (Classes 1 to 9).',
         issuer: 'IMO / IATA',
         scope: 'Drilling chemicals, explosives, and compressed gases'
@@ -1391,6 +1408,7 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'TRACE International',
         title: 'Anti-Bribery & Governance',
         category: 'Ethics & Compliance',
+        status: 'Ativo' as const,
         description: 'Corporate transparency, vendor due diligence, and strict compliance with the FCPA and local anti-corruption laws.',
         issuer: 'TRACE Global',
         scope: 'Annual auditing of business integrity practices'
@@ -1403,15 +1421,17 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'ISO 9001:2015',
         title: 'Système de Gestion de la Qualité',
         category: 'Qualité Opérationnelle',
-        description: 'Audit et conformité stricte dans tous les processus de transit, transport et logistique.',
+        status: 'Ativo' as const,
+        description: "Audit et conformité stricte dans tous les processus de transit, transport et logistique.",
         issuer: 'Bureau Veritas',
-        scope: 'Portée mondiale pour la manutention du fret et l\'expédition internationale'
+        scope: "Portée mondiale pour la manutention du fret et l'expédition internationale"
       },
       {
         code: 'ISO 14001:2015',
         title: 'Système de Management Environnemental',
         category: 'Durabilité',
-        description: 'Minimisation de l\'empreinte carbone, gestion des effluents et prévention de la pollution des eaux côtières.',
+        status: 'Ativo' as const,
+        description: "Minimisation de l'empreinte carbone, gestion des effluents et prévention de la pollution des eaux côtières.",
         issuer: 'DNV-GL',
         scope: 'Soutien de la flotte maritime et parcs logistiques'
       },
@@ -1419,14 +1439,16 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'ISO 45001:2018',
         title: 'Santé et Sécurité au Travail',
         category: 'Sécurité & HSE',
-        description: 'Norme d\'excellence pour l\'élimination des dangers, culture du Zéro Accident et protection de tous.',
-        issuer: 'Lloyd’s Register',
+        status: 'Ativo' as const,
+        description: "Norme d'excellence pour l'élimination des dangers, culture du Zéro Accident et protection de tous.",
+        issuer: "Lloyd's Register",
         scope: 'Toutes les bases opérationnelles, lignes routières et chantiers offshore'
       },
       {
         code: 'DNV 2.7-1 / EN 12079',
         title: 'Conteneurisation Offshore',
         category: 'Conformité Maritime',
+        status: 'Auditado 2026' as const,
         description: 'Homologation des conteneurs, paniers et récipients pour le levage dynamique en haute mer.',
         issuer: 'Det Norske Veritas',
         scope: 'Conteneurs de fret sec, citernes chimiques et paniers de transport de tubes'
@@ -1435,7 +1457,8 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'IMDG Code / IATA DGR',
         title: 'Transport de Marchandises Dangereuses',
         category: 'Conformité Réglementaire',
-        description: 'Experts certifiés pour la classification, l\'emballage et le transport de matières dangereuses (Classes 1 à 9).',
+        status: 'Renovação Contínua' as const,
+        description: "Experts certifiés pour la classification, l'emballage et le transport de matières dangereuses (Classes 1 à 9).",
         issuer: 'IMO / IATA',
         scope: 'Produits chimiques de forage, explosifs et gaz comprimés'
       },
@@ -1443,22 +1466,25 @@ export const getLocalizedCertifications = (lang: 'pt' | 'en' | 'fr'): Certificat
         code: 'TRACE International',
         title: 'Anti-Corruption & Gouvernance',
         category: 'Éthique & Conformité',
-        description: 'Certificat de transparence de l\'entreprise, intégrité des fournisseurs et conformité à la FCPA.',
+        status: 'Ativo' as const,
+        description: "Certificat de transparence de l'entreprise, intégrité des fournisseurs et conformité à la FCPA.",
         issuer: 'TRACE Global',
-        scope: 'Audit annuel de l\'intégrité des affaires'
+        scope: "Audit annuel de l'intégrité des affaires"
       }
     ];
   }
   return CERTIFICATIONS_DATA_PT;
 };
 
+
 export const getLocalizedProjects = (lang: 'pt' | 'en' | 'fr'): ProjectCase[] => {
   if (lang === 'en') {
     return [
       {
         id: 'case-01',
+        slug: 'mobilizacao-subsea-critica-fpso-aguas-ultra-profundas',
         title: 'Critical Subsea Mobilization for FPSO in Ultra-Deep Waters',
-        category: 'Offshore',
+        category: 'Offshore' as const,
         location: 'Lower Congo Basin / Block 31',
         cargoType: 'Subsea Manifold and Wet Christmas Trees (XTs)',
         weight: '340 Tons',
@@ -1472,8 +1498,9 @@ export const getLocalizedProjects = (lang: 'pt' | 'en' | 'fr'): ProjectCase[] =>
       },
       {
         id: 'case-02',
+        slug: 'heavy-lift-transformador-eletrico-180t',
         title: 'Heavy Lift Transport of 180t Power Transformer',
-        category: 'Heavy Lift',
+        category: 'Heavy Lift' as const,
         location: 'Port of Luanda → Soyo Support Base',
         cargoType: '400kV High-Voltage Main Power Transformer',
         weight: '180 Tons (Length: 14.2m)',
@@ -1487,8 +1514,9 @@ export const getLocalizedProjects = (lang: 'pt' | 'en' | 'fr'): ProjectCase[] =>
       },
       {
         id: 'case-03',
+        slug: 'hot-shot-aereo-maritimo-valvula-controlo-subsea',
         title: 'Air & Maritime Hot-Shot for Critical Subsea Control Valve',
-        category: 'Hot-Shot',
+        category: 'Hot-Shot' as const,
         location: 'Houston (USA) → Lisbon → Luanda → Drilling Rig',
         cargoType: 'Critical Subsea Safety Blowout Preventer (BOP) Component',
         weight: '4.8 Tons',
@@ -1506,46 +1534,49 @@ export const getLocalizedProjects = (lang: 'pt' | 'en' | 'fr'): ProjectCase[] =>
     return [
       {
         id: 'case-01',
+        slug: 'mobilizacao-subsea-critica-fpso-aguas-ultra-profundas',
         title: 'Mobilisation Sous-Marine Critique pour FPSO en Eaux Ultra-Profondes',
-        category: 'Offshore',
+        category: 'Offshore' as const,
         location: 'Bassin du Bas-Congo / Bloc 31',
         cargoType: 'Manifold sous-marin et têtes de puits sous-marines (XTs)',
         weight: '340 Tonnes',
         timeline: 'Fenêtre Opérationnelle de 48 Heures',
         result: '100% de conformité technique, aucun retard sur le forage et aucun incident.',
-        description: 'Coordination intégrale pour la réception portuaire, la pré-paration dans le parc sous douane et le chargement sur un navire de soutien offshore (PSV) pour installation par 2 000 mètres de fond.',
-        challenge: 'Manutention de pièces ultra-lourdes avec une tolérance d\'inclinaison maximale de 1,5° pendant une mer forte d\'hiver.',
-        solution: 'Conception d\'arrimage sur mesure avec 16 élingues haute résistance certifiées DNV et simulation hydrodynamique.',
+        description: "Coordination intégrale pour la réception portuaire, la préparation dans le parc sous douane et le chargement sur un navire de soutien offshore (PSV) pour installation par 2 000 mètres de fond.",
+        challenge: "Manutention de pièces ultra-lourdes avec une tolérance d'inclinaison maximale de 1,5° pendant une mer forte d'hiver.",
+        solution: "Conception d'arrimage sur mesure avec 16 élingues haute résistance certifiées DNV et simulation hydrodynamique.",
         image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80',
         badge: 'OPÉRATION OFFSHORE COMPLEXE'
       },
       {
         id: 'case-02',
+        slug: 'heavy-lift-transformador-eletrico-180t',
         title: 'Transport Heavy Lift de Transformateur Électrique de 180t',
-        category: 'Heavy Lift',
+        category: 'Heavy Lift' as const,
         location: 'Port de Luanda → Base de Soutien du Soyo',
         cargoType: 'Transformateur Électrique de Puissance 400kV',
         weight: '180 Tonnes (Longueur : 14.2m)',
         timeline: '5 Jours sous Escorte Technique',
         result: 'Trajet de 460 km terminé 12 heures avant le délai contractuel.',
-        description: 'Opération multimodale combinant déchargement portuaire par grue flottante, transfert sur 14 lignes d\'essieux modulaires hydrauliques SPMT et transport routier de nuit sous escorte.',
-        challenge: 'Traversée de 6 ponts avec restrictions de charge par essieu et contournement de lignes électriques le long de la route.',
-        solution: 'Étude préliminaire par scan laser 3D et plaques d\'acier distributrices de charge posées sur les ponts.',
+        description: "Opération multimodale combinant déchargement portuaire par grue flottante, transfert sur 14 lignes d'essieux modulaires hydrauliques SPMT et transport routier de nuit sous escorte.",
+        challenge: "Traversée de 6 ponts avec restrictions de charge par essieu et contournement de lignes électriques le long de la route.",
+        solution: "Étude préliminaire par scan laser 3D et plaques d'acier distributrices de charge posées sur les ponts.",
         image: 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80',
         badge: 'HEAVY LIFT SPÉCIALISÉ'
       },
       {
         id: 'case-03',
+        slug: 'hot-shot-aereo-maritimo-valvula-controlo-subsea',
         title: 'Opération Hot-Shot Aérienne et Maritime pour Valve de Contrôle Subsea',
-        category: 'Hot-Shot',
+        category: 'Hot-Shot' as const,
         location: 'Houston (USA) → Lisbonne → Luanda → Navire de Forage',
         cargoType: 'Composant de sécurité critique subsea (BOP Component)',
         weight: '4.8 Tonnes',
         timeline: '34 Heures de Turnaround Global',
-        result: 'Prévention d\'un arrêt de la plateforme permettant au client d\'économiser plus de 1,8M USD en coûts de downtime.',
-        description: 'Activation d\'urgence de l\'équipe Hot-Shot de l\'ABS à 02h00 du matin un samedi. Affrètement aérien, dédouanement prioritaire sur piste et héliportage direct.',
-        challenge: 'Le dédouanement standard et le transport maritime classique auraient nécessité 8 jours ouvrables.',
-        solution: 'Protocole de pré-dédouanement d\'urgence et héliportage direct de charges élinguées.',
+        result: "Prévention d'un arrêt de la plateforme permettant au client d'économiser plus de 1,8M USD en coûts de downtime.",
+        description: "Activation d'urgence de l'équipe Hot-Shot de l'ABS à 02h00 du matin un samedi. Affrètement aérien, dédouanement prioritaire sur piste et héliportage direct.",
+        challenge: "Le dédouanement standard et le transport maritime classique auraient nécessité 8 jours ouvrables.",
+        solution: "Protocole de pré-dédouanement d'urgence et héliportage direct de charges élinguées.",
         image: 'https://images.unsplash.com/photo-1519074069444-1ba4ee16e6f1?auto=format&fit=crop&w=1200&q=80',
         badge: 'HOT-SHOT 24/7'
       }
@@ -1559,10 +1590,11 @@ export const getLocalizedNews = (lang: 'pt' | 'en' | 'fr'): NewsArticle[] => {
     return [
       {
         id: 'art-01',
+        slug: 'abs-reforca-frota-maritima-navio-psv-dp2',
         title: 'ABS reinforces fleet with next-generation DP-2 PSV vessel',
         date: 'August 14, 2026',
         category: 'Fleet Expansion',
-        readTime: '4 min',
+        readTime: '4 min read',
         summary: 'The new 4,000 DWT vessel was customized to support drilling campaigns in ultra-deep waters.',
         content: [
           'As part of our fleet modernization plan, ABS officially commissioned a new Platform Supply Vessel (PSV) with a 1,000m² cargo deck and dynamic positioning class 2 (DP-2).',
@@ -1574,14 +1606,15 @@ export const getLocalizedNews = (lang: 'pt' | 'en' | 'fr'): NewsArticle[] => {
       },
       {
         id: 'art-02',
+        slug: 'desafios-logistica-materiais-perigosos-imdg-offshore',
         title: 'Challenges in IMDG dangerous goods logistics for offshore units',
         date: 'July 28, 2026',
         category: 'Technical Paper / HSE',
-        readTime: '6 min',
+        readTime: '6 min read',
         summary: 'Detailed study on how rigorous chemical segregation planning prevents major deck incidents.',
         content: [
           'Handling drilling fluids, corrosion inhibitors, and high-pressure gas cylinders requires strict adherence to the International Maritime Dangerous Goods (IMDG) Code.',
-          'At ABS, all offshore containers go through a triple-check check: structural integrity DNV 2.7-1, lift sling certificates, and compatibility stowing.',
+          'At ABS, all offshore containers go through a triple-check: structural integrity DNV 2.7-1, lift sling certificates, and compatibility stowing.',
           'Our "Stop Work Authority" policy empowers every ground operator to pause load operations if labeling anomalies are identified.'
         ],
         image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',
@@ -1589,11 +1622,12 @@ export const getLocalizedNews = (lang: 'pt' | 'en' | 'fr'): NewsArticle[] => {
       },
       {
         id: 'art-03',
+        slug: 'abs-atinge-marco-1500000-horas-sem-acidentes-lti',
         title: 'ABS achieves historic milestone of 1,500,000 hours without a Lost Time Injury (LTI)',
         date: 'July 10, 2026',
         category: 'HSE Award',
-        readTime: '3 min',
-        summary: 'Preventive safety culture and continuous training reinforce the company\'s absolute commitment to life.',
+        readTime: '3 min read',
+        summary: "Preventive safety culture and continuous training reinforce the company's absolute commitment to life.",
         content: [
           'It is with great pride that ABS announces the milestone of 1.5 million consecutive man-hours without recording a single Lost Time Injury (LTI).',
           'This milestone reflects the unconditional dedication of our sea and shore teams to the highest standards of the global oil industry.',
@@ -1608,14 +1642,15 @@ export const getLocalizedNews = (lang: 'pt' | 'en' | 'fr'): NewsArticle[] => {
     return [
       {
         id: 'art-01',
+        slug: 'abs-reforca-frota-maritima-navio-psv-dp2',
         title: 'ABS renforce sa flotte avec un navire PSV DP-2 de dernière génération',
         date: '14 Août, 2026',
         category: 'Expansion de la Flotte',
-        readTime: '4 min',
+        readTime: '4 min de lecture',
         summary: 'Le nouveau navire de 4 000 DWT a été spécialement adapté pour soutenir des projets de forage en eaux ultra-profondes.',
         content: [
-          'Dans le cadre de son plan de modernisation, ABS a officialisé la mise en service d\'un nouveau Platform Supply Vessel (PSV) doté d\'une surface de pont de 1 000m² et de positionnement dynamique DP-2.',
-          'Le navire est équipé d\'une propulsion hybride éco-efficace, réduisant la consommation de carburant et les émissions de CO2 de 18% par rapport aux modèles classiques.',
+          "Dans le cadre de son plan de modernisation, ABS a officialisé la mise en service d'un nouveau Platform Supply Vessel (PSV) doté d'une surface de pont de 1 000m² et de positionnement dynamique DP-2.",
+          "Le navire est équipé d'une propulsion hybride éco-efficace, réduisant la consommation de carburant et les émissions de CO2 de 18% par rapport aux modèles classiques.",
           'Le navire est déjà mobilisé pour soutenir les campagnes de forage offshore des blocs 17 et 32.'
         ],
         image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
@@ -1623,29 +1658,31 @@ export const getLocalizedNews = (lang: 'pt' | 'en' | 'fr'): NewsArticle[] => {
       },
       {
         id: 'art-02',
-        title: 'Défis de la logistique des marchandises dangereuses (IMDG) pour l\'offshore',
+        slug: 'desafios-logistica-materiais-perigosos-imdg-offshore',
+        title: "Défis de la logistique des marchandises dangereuses (IMDG) pour l'offshore",
         date: '28 Juillet, 2026',
         category: 'Article Technique / HSE',
-        readTime: '6 min',
+        readTime: '6 min de lecture',
         summary: 'Analyse détaillée sur la planification rigoureuse de la ségrégation chimique pour prévenir les accidents.',
         content: [
-          'La manutention de fluides de forage, d\'inhibiteurs de corrosion et de bouteilles de gaz exige le respect du Code Maritime International des Marchandises Dangereuses (IMDG).',
-          'Chez ABS, tous les conteneurs offshore font l\'objet d\'une triple vérification : intégrité DNV 2.7-1, certificats d\'élingues et compatibilité de l\'arrimage.',
-          'Notre politique "Stop Work Authority" garantit que tout opérateur a le devoir d\'arrêter la manutention en cas d\'anomalies.'
+          "La manutention de fluides de forage, d'inhibiteurs de corrosion et de bouteilles de gaz exige le respect du Code Maritime International des Marchandises Dangereuses (IMDG).",
+          "Chez ABS, tous les conteneurs offshore font l'objet d'une triple vérification : intégrité DNV 2.7-1, certificats d'élingues et compatibilité de l'arrimage.",
+          '"Stop Work Authority" garantit que tout opérateur a le devoir d\'arrêter la manutention en cas d\'anomalies.'
         ],
         image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',
         author: 'Département Sécurité & Conformité'
       },
       {
         id: 'art-03',
-        title: 'ABS franchit le cap historique de 1 500 000 heures de trabalho sans accident avec arrêt (LTI)',
+        slug: 'abs-atinge-marco-1500000-horas-sem-acidentes-lti',
+        title: 'ABS franchit le cap historique de 1 500 000 heures sans accident avec arrêt (LTI)',
         date: '10 Juillet, 2026',
         category: 'Reconnaissance HSE',
-        readTime: '3 min',
-        summary: 'La culture de prévention et la formation continue réaffirment l\'engagement inébranlable envers la vie.',
+        readTime: '3 min de lecture',
+        summary: "La culture de prévention et la formation continue réaffirment l'engagement inébranlable envers la vie.",
         content: [
-          'C\'est avec une grande fierté qu\'ABS annonce avoir franchi le cap des 1,5 million d\'heures de travail consécutives sans aucun Accident avec Arrêt (LTI).',
-          'Cette étape reflète le dévouement inconditionnel de toutes nos équipes de mer et de terre aux normes les plus strictes de l\'industrie pétrolière.',
+          "C'est avec une grande fierté qu'ABS annonce avoir franchi le cap des 1,5 million d'heures de travail consécutives sans aucun Accident avec Arrêt (LTI).",
+          "Cette étape reflète le dévouement inconditionnel de toutes nos équipes de mer et de terre aux normes les plus strictes de l'industrie pétrolière.",
           'Félicitations à tous les collaborateurs qui construisent quotidiennement une opération de haute fiabilité.'
         ],
         image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=800&q=80',

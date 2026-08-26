@@ -1,19 +1,43 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ABS — Design tokens
+   ALL BROKERAGE SOLUTIONS (ABS) — CORPORATE DESIGN SYSTEM
    Two-face system: Space Grotesk (structure/UI) + Fraunces
-   italic (editorial emphasis). Sharp, hairline, industrial.
+   italic (editorial emphasis) + JetBrains Mono (data/metrics).
+   Precision, industrial honesty, hairline borders, no slop.
    ============================================================ */
+
 @layer base {
+  :root {
+    --color-navy-dark: #050B18;
+    --color-navy-base: #0A1F44;
+    --color-navy-light: #0E2A5C;
+    --color-blue-electric: #1E5EFF;
+    --color-blue-hover: #0B3FD1;
+    --color-cyan-glow: #38B6FF;
+    --color-cyan-light: #7FC4FF;
+    --color-slate-bg: #F8FAFC;
+    --color-slate-card: #FFFFFF;
+    --color-slate-border: rgba(10, 31, 68, 0.12);
+  }
+
   html {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     scroll-behavior: smooth;
+    background-color: #F8FAFC;
+    color: #0A1F44;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    font-weight: 700;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -24,19 +48,18 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
-/* ---- Emphasis word: the signature typographic move ----
-   One word per headline breaks into the editorial serif,
-   set larger, italic, in signal blue. Used via <em class="accent-word">. */
+/* ---- Signature Typographic Accent ---- */
 .accent-word {
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
   font-weight: 500;
   letter-spacing: -0.01em;
-  font-size: 1.08em;
+  font-size: 1.06em;
   color: #1E5EFF;
   font-optical-sizing: auto;
 }
@@ -45,57 +68,44 @@
   color: #7FC4FF;
 }
 
-/* Numerals & data always in mono for technical honesty */
+.accent-word--cyan {
+  color: #38B6FF;
+}
+
+.accent-word--gold {
+  color: #D4AF37;
+}
+
+/* Numerals & data in mono */
 .font-data,
 .font-mono {
   font-family: 'JetBrains Mono', ui-monospace, monospace !important;
 }
 
-/* ---- Sharp geometry: override rounded-* utilities globally ----
-   Brief calls for mostly non-rounded borders. Circles/pills
-   (rounded-full) are left untouched — they carry real meaning
-   (dots, step markers, avatars). */
+/* ---- Sharp geometry: industrial precision ---- */
 .rounded-3xl,
 .rounded-2xl,
 .rounded-xl,
 .rounded-lg {
-  border-radius: 2px !important;
+  border-radius: 4px !important;
 }
 .rounded-md,
 .rounded {
-  border-radius: 1px !important;
+  border-radius: 2px !important;
 }
 
-/* ---- Grain: a thin noise layer kills the "flat AI gradient" look ---- */
-.grain {
-  position: relative;
-  isolation: isolate;
-}
-.grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---- Flatten default soft/glow shadows site-wide (anti-slop) ---- */
-.shadow-sm { box-shadow: 0 1px 0 0 rgba(10, 31, 68, 0.06) !important; }
-.shadow, .shadow-md { box-shadow: 0 2px 0 0 rgba(10, 31, 68, 0.08) !important; }
-.shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: 3px 3px 0 0 rgba(10, 31, 68, 0.10) !important; }
-
-/* ---- Hairline frame: replaces soft drop shadows on key panels ---- */
+/* ---- Hairline industrial borders ---- */
 .hairline {
-  border: 1px solid rgba(10, 31, 68, 0.14);
+  border: 1px solid rgba(10, 31, 68, 0.12);
 }
 .hairline-light {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
+.hairline-cyan {
+  border: 1px solid rgba(56, 182, 255, 0.35);
+}
 
-/* ---- Corner ticks: small industrial registration marks ---- */
+/* ---- Corner ticks: registration marks ---- */
 .corner-ticks {
   position: relative;
 }
@@ -103,10 +113,11 @@
 .corner-ticks::after {
   content: '';
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-color: currentColor;
-  opacity: 0.5;
+  opacity: 0.45;
+  pointer-events: none;
 }
 .corner-ticks::before {
   top: -1px;
@@ -121,48 +132,69 @@
   border-right: 1.5px solid;
 }
 
-/* ---- Scroll reveal: single restrained motion pattern reused everywhere ---- */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+/* ---- Specialized Input Animated Bottom Line ---- */
+.field-container {
+  position: relative;
 }
 
-/* ---- Marquee ticker (hero + partners) ---- */
+.field-line {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  padding: 0 2px;
+  background-color: #1E5EFF;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.field-container:focus-within .field-line {
+  transform: scaleX(1);
+}
+
+/* Dark context input line */
+.field-container--dark .field-line {
+  background-color: #38B6FF;
+}
+
+/* ---- Blueprint Grids ---- */
+.bg-grid-blueprint {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(56, 182, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 182, 255, 0.08) 1px, transparent 1px);
+}
+
+.bg-grid-blueprint-dark {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(30, 94, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 94, 255, 0.12) 1px, transparent 1px);
+}
+
+/* ---- Marquee Animation ---- */
 @keyframes marquee-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 32s linear infinite;
 }
+
 .marquee-wrap:hover .marquee-track {
   animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
 
-/* ---- Custom subtle scrollbar ---- */
+/* ---- Custom Scrollbar ---- */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -171,21 +203,25 @@
 
 ::-webkit-scrollbar-thumb {
   background: #94A3B8;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #1E5EFF;
 }
 
-/* Image zoom helper */
-.group:hover .img-zoom {
-  transform: scale(1.05);
+/* ---- MapLibre Luxury Customization ---- */
+.abs-luxury-popup .maplibregl-popup-content {
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 2px !important;
 }
 
-/* Focus visibility (accessibility floor) */
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid #1E5EFF;
-  outline-offset: 2px;
+.abs-luxury-popup .maplibregl-popup-tip {
+  border-top-color: #0A1F44 !important;
+}
+
+.maplibregl-ctrl-attrib {
+  display: none !important;
 }

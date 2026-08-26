@@ -3,7 +3,7 @@ import { ArrowRight, ShieldCheck, Radio } from "lucide-react";
 import type { PageId } from "../types";
 import { useLanguage } from "../context/LanguageContext";
 import { Reveal } from "./Reveal";
-import bgHero from "../assets/bg-hero.jpg";
+import { assets } from "../assets";
 
 interface HeroProps {
   onOpenQuote: () => void;
@@ -17,7 +17,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onNavigate }) => {
     <section
       id="hero-section"
       className="relative min-h-[80vh] sm:min-h-[85vh] lg:min-h-[90vh] flex items-center bg-[#050B18] text-white overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: `url(${bgHero})` }}
+      style={{ backgroundImage: `url(${assets.home.hero})` }}
     >
       {/* Overlay de gradiente para contraste */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#050B18]/90 via-[#050B18]/60 to-[#050B18]/90" />

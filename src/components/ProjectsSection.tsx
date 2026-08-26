@@ -1,14 +1,8 @@
-import React, { useState } from "react";
-import {
-  ArrowRight,
-  X,
-  MapPin,
-  CheckCircle2,
-  ChevronRight,
-} from "lucide-react";
-import type { PageId, ProjectCase } from "../types";
-import { Reveal } from "./Reveal";
-import { useLanguage } from "../context/LanguageContext";
+import React, { useState } from 'react';
+import { ArrowRight, X, MapPin, CheckCircle2, ChevronRight } from 'lucide-react';
+import { ProjectCase, PageId } from '../types';
+import { Reveal } from './Reveal';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProjectsSectionProps {
   onNavigate: (page: PageId) => void;
@@ -22,70 +16,68 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const { language, projectCases } = useLanguage();
   const [selectedCase, setSelectedCase] = useState<ProjectCase | null>(null);
 
-  const labels =
-    {
-      pt: {
-        eyebrow: "CASOS DE SUCESSO & PROJETOS",
-        title: "Execuções reais de alta complexidade técnica.",
-        accentWord: "alta complexidade",
-        btnAll: "Ver Todos os Estudos de Caso",
-        cargoLabel: "Carga:",
-        modalLoc: "Localização:",
-        modalWeight: "Peso Total:",
-        modalTimeline: "Prazo de Execução:",
-        modalPerformance: "Desempenho:",
-        modalNoIncidents: "Zero Incidentes",
-        modalFraming: "Enquadramento da Operação",
-        modalChallenge: "Desafio Crítico Encontrado",
-        modalSolution: "Solução de Engenharia ABS",
-        modalResult: "Resultado Final:",
-        modalClose: "Fechar",
-        modalPlanSimilar: "Planeie um Projeto Semelhante",
-      },
-      en: {
-        eyebrow: "SUCCESS CASES & PROJECTS",
-        title: "Real executions of high technical complexity.",
-        accentWord: "high complexity",
-        btnAll: "View All Case Studies",
-        cargoLabel: "Cargo:",
-        modalLoc: "Location:",
-        modalWeight: "Total Weight:",
-        modalTimeline: "Execution Timeline:",
-        modalPerformance: "Performance:",
-        modalNoIncidents: "Zero Incidents",
-        modalFraming: "Operation Framing",
-        modalChallenge: "Critical Challenge Encountered",
-        modalSolution: "ABS Engineering Solution",
-        modalResult: "Final Result:",
-        modalClose: "Close",
-        modalPlanSimilar: "Plan a Similar Project",
-      },
-      fr: {
-        eyebrow: "CAS DE SUCCÈS & PROJETS",
-        title: "Exécutions réelles de haute complexité technique.",
-        accentWord: "haute complexité",
-        btnAll: "Voir tous les cas d'étude",
-        cargoLabel: "Cargaison :",
-        modalLoc: "Localisation :",
-        modalWeight: "Poids Total :",
-        modalTimeline: "Délai d'exécution :",
-        modalPerformance: "Performance :",
-        modalNoIncidents: "Zéro Incident",
-        modalFraming: "Cadre de l'opération",
-        modalChallenge: "Défi Critique Rencontré",
-        modalSolution: "Solution d'Ingénierie ABS",
-        modalResult: "Résultat Final :",
-        modalClose: "Fermer",
-        modalPlanSimilar: "Planifier un projet similaire",
-      },
-    }[language] || labels["pt"];
+  const labelsMap = {
+    pt: {
+      eyebrow: "CASOS DE SUCESSO & PROJETOS",
+      title: "Execuções reais de alta complexidade técnica.",
+      accentWord: "alta complexidade",
+      btnAll: "Ver Todos os Estudos de Caso",
+      cargoLabel: "Carga:",
+      modalLoc: "Localização:",
+      modalWeight: "Peso Total:",
+      modalTimeline: "Prazo de Execução:",
+      modalPerformance: "Desempenho:",
+      modalNoIncidents: "Zero Incidentes",
+      modalFraming: "Enquadramento da Operação",
+      modalChallenge: "Desafio Crítico Encontrado",
+      modalSolution: "Solução de Engenharia ABS",
+      modalResult: "Resultado Final:",
+      modalClose: "Fechar",
+      modalPlanSimilar: "Planeie um Projeto Semelhante"
+    },
+    en: {
+      eyebrow: "SUCCESS CASES & PROJECTS",
+      title: "Real executions of high technical complexity.",
+      accentWord: "high complexity",
+      btnAll: "View All Case Studies",
+      cargoLabel: "Cargo:",
+      modalLoc: "Location:",
+      modalWeight: "Total Weight:",
+      modalTimeline: "Execution Timeline:",
+      modalPerformance: "Performance:",
+      modalNoIncidents: "Zero Incidents",
+      modalFraming: "Operation Framing",
+      modalChallenge: "Critical Challenge Encountered",
+      modalSolution: "ABS Engineering Solution",
+      modalResult: "Final Result:",
+      modalClose: "Close",
+      modalPlanSimilar: "Plan a Similar Project"
+    },
+    fr: {
+      eyebrow: "CAS DE SUCCÈS & PROJETS",
+      title: "Exécutions réelles de haute complexité technique.",
+      accentWord: "haute complexité",
+      btnAll: "Voir tous les cas d'étude",
+      cargoLabel: "Cargaison :",
+      modalLoc: "Localisation :",
+      modalWeight: "Poids Total :",
+      modalTimeline: "Délai d'exécution :",
+      modalPerformance: "Performance :",
+      modalNoIncidents: "Zéro Incident",
+      modalFraming: "Cadre de l'opération",
+      modalChallenge: "Défi Critique Rencontré",
+      modalSolution: "Solution d'Ingénierie ABS",
+      modalResult: "Résultat Final :",
+      modalClose: "Fermer",
+      modalPlanSimilar: "Planifier un projet similaire"
+    }
+  };
+  const labels = labelsMap[language] ?? labelsMap['pt'];
 
   return (
-    <section
-      id="projetos-section"
-      className="py-20 lg:py-28 bg-white text-[#0A1F44]"
-    >
+    <section id="projetos-section" className="py-20 lg:py-28 bg-white text-[#0A1F44]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
         {/* Section Header */}
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
@@ -93,12 +85,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {labels.eyebrow}
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A1F44] leading-tight">
-              Execuções reais de{" "}
-              <em className="accent-word">{labels.accentWord}</em> técnica.
+              Execuções reais de <em className="accent-word">{labels.accentWord}</em> técnica.
             </h2>
           </div>
           <button
-            onClick={() => onNavigate("projects")}
+            onClick={() => onNavigate('projects')}
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E5EFF] hover:text-[#0B3FD1] transition-colors cursor-pointer"
           >
             <span>{labels.btnAll}</span>
@@ -146,8 +137,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 </h3>
 
                 <div className="text-xs text-slate-300 mb-4 line-clamp-2">
-                  <strong className="text-white">{labels.cargoLabel}</strong>{" "}
-                  {item.cargoType} ({item.weight})
+                  <strong className="text-white">{labels.cargoLabel}</strong> {item.cargoType} ({item.weight})
                 </div>
 
                 <div className="pt-3 border-t border-white/20 flex items-center justify-between">
@@ -162,6 +152,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </Reveal>
           ))}
         </div>
+
       </div>
 
       {/* Case Study Detailed Modal */}
@@ -197,36 +188,20 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {/* Key Quick Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
                 <div>
-                  <div className="text-slate-500 font-medium">
-                    {labels.modalLoc}
-                  </div>
-                  <div className="font-bold text-[#0A1F44] mt-0.5">
-                    {selectedCase.location}
-                  </div>
+                  <div className="text-slate-500 font-medium">{labels.modalLoc}</div>
+                  <div className="font-bold text-[#0A1F44] mt-0.5">{selectedCase.location}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 font-medium">
-                    {labels.modalWeight}
-                  </div>
-                  <div className="font-bold text-[#1E5EFF] font-mono mt-0.5">
-                    {selectedCase.weight}
-                  </div>
+                  <div className="text-slate-500 font-medium">{labels.modalWeight}</div>
+                  <div className="font-bold text-[#1E5EFF] font-mono mt-0.5">{selectedCase.weight}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 font-medium">
-                    {labels.modalTimeline}
-                  </div>
-                  <div className="font-bold text-[#0A1F44] mt-0.5">
-                    {selectedCase.timeline}
-                  </div>
+                  <div className="text-slate-500 font-medium">{labels.modalTimeline}</div>
+                  <div className="font-bold text-[#0A1F44] mt-0.5">{selectedCase.timeline}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 font-medium">
-                    {labels.modalPerformance}
-                  </div>
-                  <div className="font-bold text-emerald-600 mt-0.5">
-                    {labels.modalNoIncidents}
-                  </div>
+                  <div className="text-slate-500 font-medium">{labels.modalPerformance}</div>
+                  <div className="font-bold text-emerald-600 mt-0.5">{labels.modalNoIncidents}</div>
                 </div>
               </div>
 
@@ -262,8 +237,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <div className="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div className="text-xs font-semibold text-emerald-900">
-                  <strong className="font-bold">{labels.modalResult}</strong>{" "}
-                  {selectedCase.result}
+                  <strong className="font-bold">{labels.modalResult}</strong> {selectedCase.result}
                 </div>
               </div>
 

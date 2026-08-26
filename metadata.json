@@ -1,0 +1,6 @@
+{
+  "name": "ABS - All Brokerage Solutions",
+  "description": "Logística e transporte de alta precisão para operações offshore e setor de Oil & Gas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

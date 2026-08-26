@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, PhoneCall } from 'lucide-react';
-import type { PageId } from '../types';
+import { PageId } from '../types';
 import { Reveal } from './Reveal';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -15,7 +15,7 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
 }) => {
   const { language } = useLanguage();
 
-  const labels = {
+  const labelsMap = {
     pt: {
       badge: "DISPONIBILIDADE IMEDIATA & HOT-SHOT 24/7",
       title: "Precisa de uma solução logística para a sua operação?",
@@ -40,7 +40,8 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
       btnTeam: "Parler avec notre équipe",
       btnBases: "Contacts des Bases"
     }
-  }[language] || labels['pt'];
+  };
+  const labels = labelsMap[language] ?? labelsMap['pt'];
 
   return (
     <section id="cta-final-section" className="relative py-20 lg:py-28 bg-[#1E5EFF] text-white overflow-hidden">

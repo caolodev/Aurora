@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Ship, Truck, Boxes, Weight, Warehouse, Zap, Check, X } from 'lucide-react';
-import type { ServiceItem, PageId } from '../types';
+import { ServiceItem, PageId } from '../types';
 import { Reveal } from './Reveal';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -35,7 +35,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     }
   };
 
-  const labels = {
+  const labelsMap = {
     pt: {
       eyebrow: "NOSSOS SERVIÇOS",
       title: "Soluções integradas de frete e transporte para o setor energético.",
@@ -90,7 +90,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       modalBtnClose: "Fermer",
       modalBtnQuote: "Demander un Devis pour ce Service"
     }
-  }[language] || labels['pt'];
+  };
+  const labels = labelsMap[language] ?? labelsMap['pt'];
 
   return (
     <section id="servicos-section" className="py-20 lg:py-28 bg-[#F8FAFC] text-[#0A1F44] border-t border-slate-200">

@@ -1,0 +1,27 @@
+export const routes = {
+  home: '/',
+  about: '/empresa',
+  teams: '/equipas',
+  orgStructure: '/estrutura-organizacional',
+  socialResponsibility: '/responsabilidade-social',
+  hse: '/hse',
+  services: '/servicos',
+  serviceDetail: (slug: string) => `/servicos/${slug}`,
+  business: '/negocios',
+  businessDetail: (slug: string) => `/negocios/${slug}`,
+  projects: '/projetos',
+  projectDetail: (slug: string) => `/projetos/${slug}`,
+  gallery: '/galeria',
+  certifications: '/certificacoes',
+  products: '/produtos',
+  productDetail: (slug: string) => `/produtos/${slug}`,
+  request: '/solicitacao',
+  careers: '/carreiras',
+  jobDetail: (id: string) => `/vagas/${id}`,
+  apply: '/candidatura',
+  insights: '/insights',
+  articleDetail: (slug: string) => `/insights/${slug}`,
+  contact: '/contacto',
+} as const;
+
+export type RouteKey = keyof typeof routes;
