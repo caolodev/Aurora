@@ -69,6 +69,8 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const sanitized = {
       name: profile.name.trim(),
       company: profile.company.trim(),
+      email: profile.email.trim(),
+      phone: profile.phone?.trim() || '',
     };
     setCustomerProfileState(sanitized);
     try {

@@ -101,7 +101,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     <span
       ref={ref}
       className={`inline-flex items-baseline font-mono tracking-tight transition-all duration-700 ${
-        isCompleted && subtleGlowOnComplete ? 'text-white' : ''
+        isCompleted && subtleGlowOnComplete ? 'text-black' : ''
       } ${className}`}
     >
       {autoPrefix && (

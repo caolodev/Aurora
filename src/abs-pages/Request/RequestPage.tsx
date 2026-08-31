@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingBag, Trash2, Plus, Minus, CheckCircle2, ArrowRight, ShieldCheck, Tag, MapPin, Calculator, FileCheck } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, CheckCircle2, ArrowRight, ShieldCheck, Tag, MapPin, Calculator, FileCheck, User, Mail, Briefcase } from 'lucide-react';
 import { useRequestCart } from '../../context/RequestContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { routes } from '../../lib/routes';
@@ -14,7 +14,7 @@ export const RequestPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { language, t } = useLanguage();
 
-  const { items, totalCount, removeItem, updateQuantity, clearCart, cartSummary, submitRfq } = useRequestCart();
+  const { items, totalCount, removeItem, updateQuantity, clearCart, cartSummary, submitRfq, customerProfile, isIdentified } = useRequestCart();
   const initialCategory = searchParams.get('category') || 'airfreight';
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [submittedReceipt, setSubmittedReceipt] = useState<SubmittedRfqReceipt | null>(null);
@@ -23,11 +23,13 @@ export const RequestPage: React.FC = () => {
   const handleSubmit = async (formValues: Record<string, any>) => {
     setIsSubmitting(true);
     try {
+      // Use customer profile from context (collected via EngagementGate)
       const quoteData: QuoteFormData = {
-        company: formValues.company || '',
-        name: formValues.name || '',
-        email: formValues.email || '',
-        phone: formValues.phone || '',
+        company: customerProfile?.company || formValues.company || '',
+        name: customerProfile?.name || formValues.name || '',
+        email: customerProfile?.email || formValues.email || '',
+        phone: customerProfile?.phone || formValues.phone || '',
+        customer: customerProfile || undefined,
         serviceCategory: selectedCategory,
         serviceParameters: formValues,
         urgency: formValues.urgency || 'priority',
@@ -65,6 +67,34 @@ export const RequestPage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Customer Profile Summary (if identified) */}
+        {isIdentified && customerProfile && (
+          <div className="mb-8 p-4 bg-white rounded-xs border border-slate-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-6 text-xs font-mono">
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4 text-[#1E5EFF]" />
+                  <span className="text-slate-500">{t('rfqReceiptContact')}:</span>
+                  <span className="font-bold text-[#0A1F44]">{customerProfile.name}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-[#1E5EFF]" />
+                  <span className="text-slate-500">{t('rfqReceiptCompany')}:</span>
+                  <span className="font-bold text-[#0A1F44]">{customerProfile.company}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-[#1E5EFF]" />
+                  <span className="text-slate-500">{t('rfqReceiptEmail')}:</span>
+                  <span className="font-bold text-[#1E5EFF]">{customerProfile.email}</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
+                {t('rfqAuditBadge')}
+              </span>
+            </div>
+          </div>
+        )}
+
         {submittedReceipt ? (
           /* Submission Success State */
           <div className="max-w-3xl mx-auto bg-white p-8 sm:p-12 rounded-xs border border-emerald-200 shadow-lg text-center space-y-6">

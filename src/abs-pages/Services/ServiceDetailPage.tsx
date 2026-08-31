@@ -188,7 +188,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
                         variant="outline"
                         size="sm"
                         onClick={() => handleConfigure(tariff)}
-                        className="text-[11px] font-mono py-1 px-2.5 gap-1"
+                        className="text-[11px] font-mono py-1 px-2.5 gap-1 flex"
                       >
                         <Plus className="w-3 h-3 text-[#1E5EFF]" />
                         <span>{isIdentified ? t('serviceDetailConfigure') : t('engagementGateViewPricing')}</span>

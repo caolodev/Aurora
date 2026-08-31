@@ -5,6 +5,8 @@ import { PricingParameters, CalculatedPriceResult } from './pricing';
 export interface CustomerProfile {
   name: string;
   company: string;
+  email: string;
+  phone?: string;
 }
 
 export interface ServiceRequestItem {
