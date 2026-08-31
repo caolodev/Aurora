@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { assets } from '../../assets';
 import { routes } from '../../lib/routes';
-import { BUSINESS_AREAS } from '../../data/business';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const BusinessPage: React.FC = () => {
+  const { t, businessAreasData } = useLanguage();
+
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
       {/* Header */}
@@ -17,12 +18,14 @@ export const BusinessPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">CADEIA DE VALOR INTEGRADA</Badge>
+          <Badge variant="blue">{t('businessPageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Negócios e setores no ecossistema de <em className="accent-word accent-word--white">Oil & Gas</em>.
+            {t('businessPageTitle')}{' '}
+            <em className="accent-word accent-word--white">{t('businessPageTitleAccent')}</em>
+            {t('businessPageTitleSuffix')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Desde a exploração em águas ultra-profundas até ao refino petroquímico e abastecimento de refinarias continentais.
+            {t('businessPageDesc')}
           </p>
         </div>
       </div>
@@ -31,7 +34,7 @@ export const BusinessPage: React.FC = () => {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {BUSINESS_AREAS.map((biz) => (
+            {businessAreasData.map((biz) => (
               <div
                 key={biz.id}
                 className="bg-slate-50 border border-slate-200 rounded-sm overflow-hidden flex flex-col justify-between group hover:border-[#1E5EFF] transition-all duration-300 hover:shadow-lg"
@@ -60,7 +63,7 @@ export const BusinessPage: React.FC = () => {
                       to={routes.businessDetail(biz.slug)}
                       className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E5EFF] group-hover:translate-x-1 transition-transform"
                     >
-                      <span>Ver Capacidades</span>
+                      <span>{t('businessPageViewCapabilities')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

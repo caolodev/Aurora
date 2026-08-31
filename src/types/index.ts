@@ -1,5 +1,5 @@
 export * from './common';
-export * from './services';
+export * from './service';
 export * from './products';
 export * from './request';
 export * from './business';

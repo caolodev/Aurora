@@ -12,7 +12,7 @@ import { Button } from '../../components/ui/Button';
 
 export const RequestPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const { items, totalCount, removeItem, updateQuantity, clearCart, cartSummary, submitRfq } = useRequestCart();
   const initialCategory = searchParams.get('category') || 'airfreight';
@@ -50,16 +50,16 @@ export const RequestPage: React.FC = () => {
       <div className="bg-[#050B18] text-white py-14 border-b border-blue-950/60 text-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
           <div className="flex items-center gap-2">
-            <Badge variant="blue">SOLICITAÇÃO FORMAL DE PROPOSTA (RFQ)</Badge>
+            <Badge variant="blue">{t('rfqBadge')}</Badge>
             <span className="text-xs font-mono text-emerald-400 font-bold border border-emerald-500/30 px-2 py-0.5 rounded-xs bg-emerald-500/10">
-              Auditoria de Preços ABS 2026
+              {t('rfqAuditBadge')}
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            Formalizar Pedido de Cotação
+            {t('rfqPageTitle')}
           </h1>
           <p className="text-sm text-slate-300 font-normal max-w-2xl">
-            Preencha os dados da operação para validação técnica com a nossa mesa de operações em Luanda, Houston e Lisboa.
+            {t('rfqPageDesc')}
           </p>
         </div>
       </div>
@@ -74,33 +74,33 @@ export const RequestPage: React.FC = () => {
 
             <div className="space-y-2">
               <span className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-600 block">
-                RFQ SUBMETIDA COM SUCESSO
+                {t('rfqSuccessBadge')}
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0A1F44]">
-                Protocolo: <span className="font-mono text-[#1E5EFF]">{submittedReceipt.protocol}</span>
+                {t('rfqProtocolPrefix')} <span className="font-mono text-[#1E5EFF]">{submittedReceipt.protocol}</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto">
-                O seu pedido foi registado no sistema operacional da All Brokerage Solutions em {submittedReceipt.date}. Um engenheiro comercial entrará em contacto no prazo de resposta estipulado.
+                {t('rfqSuccessDesc').replace('{date}', submittedReceipt.date)}
               </p>
             </div>
 
             {/* Receipt Summary Box */}
             <div className="bg-[#050B18] text-white p-6 rounded-xs border border-blue-900/50 text-left font-mono space-y-3">
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-xs text-slate-300">
-                <span>Empresa Requerente:</span>
+                <span>{t('rfqReceiptCompany')}</span>
                 <span className="font-bold text-white">{submittedReceipt.formData.company}</span>
               </div>
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-xs text-slate-300">
-                <span>Responsável Técnico:</span>
+                <span>{t('rfqReceiptContact')}</span>
                 <span className="font-bold text-white">{submittedReceipt.formData.name}</span>
               </div>
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-xs text-slate-300">
-                <span>E-mail Corporativo:</span>
+                <span>{t('rfqReceiptEmail')}</span>
                 <span className="font-bold text-[#38B6FF]">{submittedReceipt.formData.email}</span>
               </div>
               {submittedReceipt.totalEstimatedUsd !== undefined && submittedReceipt.totalEstimatedUsd > 0 && (
                 <div className="flex items-center justify-between pt-1 text-sm font-bold text-white">
-                  <span className="text-[#38B6FF]">Total Estimado da Tabela:</span>
+                  <span className="text-[#38B6FF]">{t('rfqReceiptTotal')}</span>
                   <span className="text-lg font-black text-emerald-400">
                     USD {submittedReceipt.totalEstimatedUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </span>
@@ -114,11 +114,11 @@ export const RequestPage: React.FC = () => {
                 size="md"
                 onClick={() => setSubmittedReceipt(null)}
               >
-                Nova Solicitação
+                {t('rfqNewRequest')}
               </Button>
               <Link to={routes.services}>
                 <Button variant="outline" size="md">
-                  Voltar aos Serviços
+                  {t('rfqBackToServices')}
                 </Button>
               </Link>
             </div>
@@ -131,7 +131,7 @@ export const RequestPage: React.FC = () => {
               {/* Category Switcher Tabs */}
               <div className="space-y-2">
                 <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
-                  Selecione o Âmbito Principal do Serviço:
+                  {t('rfqSelectScope')}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
                   {TARIFF_CATEGORIES.slice(0, 6).map((cat) => (
@@ -169,7 +169,7 @@ export const RequestPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-5 h-5 text-[#1E5EFF]" />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-[#0A1F44] font-mono">
-                      Itens Anexados ao Cesto ({totalCount})
+                      {t('rfqAttachedItems')} ({totalCount})
                     </h3>
                   </div>
                   {items.length > 0 && (
@@ -177,21 +177,21 @@ export const RequestPage: React.FC = () => {
                       onClick={clearCart}
                       className="text-xs text-red-600 hover:underline font-semibold cursor-pointer font-mono"
                     >
-                      Limpar Cesto
+                      {t('rfqClearCart')}
                     </button>
                   )}
                 </div>
 
                 {items.length === 0 ? (
                   <div className="py-8 text-center text-slate-500 space-y-2">
-                    <p className="text-xs">Nenhum serviço ou produto adicionado do catálogo.</p>
+                    <p className="text-xs">{t('rfqEmptyCart')}</p>
                     <p className="text-[11px] text-slate-400">
-                      Pode submeter a cotação diretamente com os dados do formulário ao lado ou explorar as tarifas oficiais.
+                      {t('rfqEmptyCartDesc')}
                     </p>
                     <div className="pt-2">
                       <Link to={routes.services}>
                         <Button variant="outline" size="sm" className="font-mono">
-                          + Adicionar Serviços Tarifados
+                          {t('rfqAddServices')}
                         </Button>
                       </Link>
                     </div>
@@ -241,7 +241,7 @@ export const RequestPage: React.FC = () => {
                         >
                           <div>
                             <h4 className="text-xs font-bold text-[#0A1F44]">{prod.product.name}</h4>
-                            <span className="text-[10px] font-mono text-slate-500">Qtd: {prod.quantity}</span>
+                            <span className="text-[10px] font-mono text-slate-500">{t('rfqQty')} {prod.quantity}</span>
                           </div>
                           <button
                             onClick={() => removeItem(cartItem.id)}
@@ -259,7 +259,7 @@ export const RequestPage: React.FC = () => {
                 {cartSummary.itemsSubtotal > 0 && (
                   <div className="bg-[#050B18] text-white p-4 rounded-xs border border-blue-900/50 space-y-1 font-mono">
                     <div className="flex items-center justify-between text-xs text-slate-300">
-                      <span>Estimativa Total de Tabela:</span>
+                      <span>{t('rfqTableEstimate')}</span>
                       <span className="text-base font-bold text-emerald-400">
                         USD {cartSummary.totalEstimated.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </span>
@@ -272,10 +272,10 @@ export const RequestPage: React.FC = () => {
               <div className="p-4 bg-slate-100 rounded-xs border border-slate-200 text-xs text-slate-600 space-y-1.5 font-mono">
                 <div className="flex items-center gap-2 font-bold text-[#0A1F44]">
                   <ShieldCheck className="w-4 h-4 text-[#1E5EFF]" />
-                  <span>Conformidade & Garantias ABS</span>
+                  <span>{t('rfqComplianceTitle')}</span>
                 </div>
                 <p className="text-[11px] leading-relaxed">
-                  Todos os preços calculados seguem a Tabela Padrão de Tarifas V1 (2026). As cotações finais são emitidas em papel timbrado com validade jurídica de 30 dias.
+                  {t('rfqComplianceDesc')}
                 </p>
               </div>
             </div>

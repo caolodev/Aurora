@@ -1,32 +1,32 @@
 import React, { useState } from 'react';
-import { Camera, MapPin, Maximize2, Tag } from 'lucide-react';
+import { MapPin, Maximize2 } from 'lucide-react';
 import { assets } from '../../assets';
-import { GALLERY_DATA } from '../../data/gallery';
-import { GalleryItem, GalleryCategory } from '../../types/gallery';
+import { GalleryCategory } from '../../types/gallery';
 import { ImageViewerModal } from '../../components/modals/ImageViewerModal';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const GalleryPage: React.FC = () => {
+  const { t, galleryData } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>('todos');
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
 
   const categories: { id: GalleryCategory; label: string }[] = [
-    { id: 'todos', label: 'Todos os Registos' },
-    { id: 'operacoes', label: 'Operações' },
-    { id: 'logistica', label: 'Logística' },
-    { id: 'offshore', label: 'Offshore' },
-    { id: 'onshore', label: 'Onshore' },
-    { id: 'equipamentos', label: 'Equipamentos' },
-    { id: 'projetos', label: 'Projetos' },
-    { id: 'equipa', label: 'Equipa' },
-    { id: 'eventos', label: 'Eventos & HSE' },
+    { id: 'todos', label: t('galleryFilterAll') },
+    { id: 'operacoes', label: t('galleryCategoryOperacoes') },
+    { id: 'logistica', label: t('galleryCategoryLogistica') },
+    { id: 'offshore', label: t('galleryCategoryOffshore') },
+    { id: 'onshore', label: t('galleryCategoryOnshore') },
+    { id: 'equipamentos', label: t('galleryCategoryEquipamentos') },
+    { id: 'projetos', label: t('galleryCategoryProjetos') },
+    { id: 'equipa', label: t('galleryCategoryEquipa') },
+    { id: 'eventos', label: t('galleryCategoryEventos') },
   ];
 
   const filteredItems =
     activeCategory === 'todos'
-      ? GALLERY_DATA
-      : GALLERY_DATA.filter((item) => item.category === activeCategory);
+      ? galleryData
+      : galleryData.filter((item) => item.category === activeCategory);
 
   const activeItem = selectedItemIndex !== null ? filteredItems[selectedItemIndex] : null;
 
@@ -51,12 +51,13 @@ export const GalleryPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">GALERIA OPERACIONAL & ATIVOS</Badge>
+          <Badge variant="blue">{t('galleryPageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Registos fotográficos de operações no <em className="accent-word accent-word--white">terreno</em>.
+            {t('galleryPageTitle')} <em className="accent-word accent-word--white">{t('galleryPageTitleAccent')}</em>
+            {t('galleryPageTitleSuffix')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Uma visão transparente das nossas frotas, movimentações de cargas pesadas em cais, bases alfandegadas e equipas offshore.
+            {t('galleryPageSubtitle')}
           </p>
         </div>
       </div>

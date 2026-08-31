@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { ShieldCheck, CheckCircle2, Award, FileCheck, ArrowRight } from 'lucide-react';
 import { assets } from '../../assets';
-import { CERTIFICATIONS_DATA } from '../../data/certifications';
 import { Certification } from '../../types/certifications';
 import { CertificateModal } from '../../components/modals/CertificateModal';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const CertificationsPage: React.FC = () => {
   const [selectedCert, setSelectedCert] = useState<Certification | null>(null);
+  const { t, certificationsData } = useLanguage();
 
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
@@ -19,12 +20,12 @@ export const CertificationsPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">ACREDITAÇÕES & SISTEMAS DE GESTÃO INTEGRADOS</Badge>
+          <Badge variant="blue">{t('certPageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Conformidade e padrões <em className="accent-word accent-word--white">internacionais</em>.
+            {t('certPageTitle')} <em className="accent-word accent-word--white">{t('certPageTitleAccent')}</em>.
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            A ABS opera sob os mais rigorosos padrões da indústria mundial de petróleo e gás, com certificações auditadas anualmente pelas principais entidades classificadoras.
+            {t('certPageDescription')}
           </p>
         </div>
       </div>
@@ -33,7 +34,7 @@ export const CertificationsPage: React.FC = () => {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {CERTIFICATIONS_DATA.map((cert) => (
+            {certificationsData.map((cert) => (
               <div
                 key={cert.code}
                 onClick={() => setSelectedCert(cert)}
@@ -61,9 +62,9 @@ export const CertificationsPage: React.FC = () => {
                 </div>
 
                 <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-[#1E5EFF]">
-                  <span>Auditor: {cert.issuer}</span>
+                  <span>{t('certPageAuditorLabel')} {cert.issuer}</span>
                   <div className="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Ver Detalhes</span>
+                    <span>{t('certPageViewDetails')}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </div>

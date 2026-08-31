@@ -1,11 +1,11 @@
-import { ServiceItem, TransportStep, OperationalAsset } from '../types/services';
+import { ServiceItemLocalized, TransportStep, OperationalAsset } from '../types/service';
 import { assets } from '../assets';
 import { SERVICE_CATALOGUE } from './services/serviceCatalogue';
 
 export { SERVICE_CATALOGUE };
 
 // Helper to convert localized SERVICE_CATALOGUE into flat ServiceItem for a specific language
-export function getLocalizedServiceItems(lang: 'pt' | 'en' | 'fr' = 'pt'): ServiceItem[] {
+export function getLocalizedServiceItems(lang: 'pt' | 'en' | 'fr' = 'pt'): ServiceItemLocalized[] {
   return SERVICE_CATALOGUE.map((srv) => ({
     id: srv.id,
     number: srv.number,
@@ -34,7 +34,7 @@ export function getLocalizedServiceItems(lang: 'pt' | 'en' | 'fr' = 'pt'): Servi
   }));
 }
 
-export const SERVICES_DATA: ServiceItem[] = getLocalizedServiceItems('pt');
+export const SERVICES_DATA: ServiceItemLocalized[] = getLocalizedServiceItems('pt');
 
 export const TRANSPORT_CYCLE_STEPS: TransportStep[] = [
   {

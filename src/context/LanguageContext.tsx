@@ -7,30 +7,63 @@ import {
   getLocalizedAssets,
   getLocalizedProjects,
   getLocalizedNews,
+  getLocalizedCertifications,
+  getLocalizedBusinessAreas,
+  getLocalizedPartnerLogos,
+  getLocalizedTeams,
+  getLocalizedGallery,
+  getLocalizedProducts,
+  getLocalizedCareers,
+  getLocalizedJobs,
+  getLocalizedOrgData,
+  getLocalizedWorldHubs,
+  getLocalizedWorldRoutes,
 } from "../data/translations";
 import {
   MetricItem,
-  ServiceItem,
+  ServiceItemLocalized,
   TransportStep,
   OperationalAsset,
   Certification,
   ProjectCase,
   NewsArticle,
 } from "../types";
+import { TeamDivision } from "../types/teams";
+import { GalleryItem } from "../types/gallery";
+import { BusinessArea } from "../types/business";
+import { ProductItem } from "../types/products";
+import { JobPosition } from "../types/careers";
 
 type Language = "pt" | "en" | "fr";
+
+type BusinessAreaLocalized = BusinessArea;
+
+interface PartnerLogoLocalized {
+  name: string;
+  category: string;
+}
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
   metricsData: MetricItem[];
-  servicesData: ServiceItem[];
+  servicesData: ServiceItemLocalized[];
   transportCycleSteps: TransportStep[];
   operationalAssets: OperationalAsset[];
   certificationsData: Certification[];
   projectCases: ProjectCase[];
   newsArticles: NewsArticle[];
+  businessAreasData: BusinessAreaLocalized[];
+  partnerLogosData: PartnerLogoLocalized[];
+  teamDivisionsData: TeamDivision[];
+  galleryData: GalleryItem[];
+  productsData: ProductItem[];
+  careersData: JobPosition[];
+  jobsData: JobPosition[];
+  orgData: any;
+  worldHubsData: any[];
+  worldRoutesData: any[];
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
@@ -75,11 +108,23 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
   const transportCycleSteps = getLocalizedTransportCycle(language);
   const operationalAssets = getLocalizedAssets(language);
   const projectCases = getLocalizedProjects(language);
-  const certificationsData: Certification[] = [];
+  const certificationsData: Certification[] = getLocalizedCertifications
+    ? getLocalizedCertifications(language)
+    : [];
   const localizedNews = getLocalizedNews
     ? getLocalizedNews(language)
     : [];
   const newsArticles = localizedNews ? localizedNews : [];
+  const businessAreasData = getLocalizedBusinessAreas(language);
+  const partnerLogosData = getLocalizedPartnerLogos(language);
+  const teamDivisionsData = getLocalizedTeams(language) as TeamDivision[];
+  const galleryData = getLocalizedGallery(language);
+  const productsData = getLocalizedProducts(language);
+  const careersData = getLocalizedCareers(language);
+  const jobsData = getLocalizedJobs(language);
+  const orgData = getLocalizedOrgData(language);
+  const worldHubsData = getLocalizedWorldHubs(language);
+  const worldRoutesData = getLocalizedWorldRoutes(language);
 
   return (
     <LanguageContext.Provider
@@ -94,6 +139,16 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
         certificationsData,
         projectCases,
         newsArticles,
+        businessAreasData,
+        partnerLogosData,
+        teamDivisionsData,
+        galleryData,
+        productsData,
+        careersData,
+        jobsData,
+        orgData,
+        worldHubsData,
+        worldRoutesData,
       }}
     >
       {children}

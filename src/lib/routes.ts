@@ -22,6 +22,7 @@ export const routes = {
   insights: '/insights',
   articleDetail: (slug: string) => `/insights/${slug}`,
   contact: '/contacto',
+  maritimeCoast: '/orla-maritima',
 } as const;
 
 export type RouteKey = keyof typeof routes;

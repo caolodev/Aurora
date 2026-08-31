@@ -19,7 +19,7 @@ export const RequestCartDrawer: React.FC = () => {
     cartSummary,
   } = useRequestCart();
 
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
 
   const handleProceedToRequest = () => {
@@ -31,8 +31,8 @@ export const RequestCartDrawer: React.FC = () => {
     <Drawer
       isOpen={isDrawerOpen}
       onClose={() => setIsDrawerOpen(false)}
-      eyebrow="Cesto de Solicitação de Cotação"
-      title={`RFQ Basket (${totalCount} ${totalCount === 1 ? 'item' : 'itens'})`}
+      eyebrow={t('cartEyebrow')}
+      title={`RFQ Basket (${totalCount} ${totalCount === 1 ? t('cartTitleItemSingular') : t('cartTitleItemPlural')})`}
       position="right"
       maxWidth="md"
     >
@@ -43,9 +43,9 @@ export const RequestCartDrawer: React.FC = () => {
               <PackageOpen className="w-8 h-8" />
             </div>
             <div className="space-y-1">
-              <h4 className="font-bold text-base text-[#0A1F44]">A sua cesta está vazia</h4>
+              <h4 className="font-bold text-base text-[#0A1F44]">{t('cartEmptyTitle')}</h4>
               <p className="text-xs text-slate-500 max-w-xs">
-                Navegue pelos nossos serviços tarifados e catálogo de equipamentos para configurar a sua operação.
+                {t('cartEmptyDesc')}
               </p>
             </div>
             <div className="flex gap-2">
@@ -57,7 +57,7 @@ export const RequestCartDrawer: React.FC = () => {
                   navigate(routes.services);
                 }}
               >
-                Ver Serviços & Tarifas
+                {t('cartViewServices')}
               </Button>
               <Button
                 variant="outline"
@@ -67,7 +67,7 @@ export const RequestCartDrawer: React.FC = () => {
                   navigate(routes.products);
                 }}
               >
-                Produtos
+                {t('cartViewProducts')}
               </Button>
             </div>
           </div>
@@ -95,7 +95,7 @@ export const RequestCartDrawer: React.FC = () => {
                         <button
                           onClick={() => removeItem(cartItem.id)}
                           className="text-slate-400 hover:text-red-500 p-1 transition-colors cursor-pointer"
-                          aria-label="Remover item"
+                          aria-label={t('ariaRemoveItem')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -116,7 +116,7 @@ export const RequestCartDrawer: React.FC = () => {
 
                       {/* Estimated Total for Item */}
                       <div className="flex items-center justify-between bg-[#0A1F44] text-white p-2.5 rounded-xs font-mono">
-                        <span className="text-[10px] text-[#38B6FF] uppercase">Total Estimado:</span>
+                        <span className="text-[10px] text-[#38B6FF] uppercase">{t('cartItemEstimatedTotal')}</span>
                         <span className="text-sm font-black">
                           USD {service.calculatedPrice.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </span>
@@ -146,7 +146,7 @@ export const RequestCartDrawer: React.FC = () => {
                         <button
                           onClick={() => removeItem(cartItem.id)}
                           className="text-slate-400 hover:text-red-500 p-1 transition-colors cursor-pointer"
-                          aria-label="Remover item"
+                          aria-label={t('ariaRemoveItem')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -186,11 +186,11 @@ export const RequestCartDrawer: React.FC = () => {
               {cartSummary.itemsSubtotal > 0 && (
                 <div className="bg-[#050B18] text-white p-3.5 rounded-xs border border-blue-900/50 space-y-1">
                   <div className="flex items-center justify-between text-xs text-slate-300">
-                    <span>Estimativa Tarifária Base:</span>
+                    <span>{t('cartBaseEstimate')}</span>
                     <span>USD {cartSummary.itemsSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm font-bold text-white border-t border-white/10 pt-1">
-                    <span className="text-[#38B6FF]">Total Preliminar:</span>
+                    <span className="text-[#38B6FF]">{t('cartPreliminaryTotal')}</span>
                     <span className="text-base font-black">
                       USD {cartSummary.totalEstimated.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </span>
@@ -199,12 +199,12 @@ export const RequestCartDrawer: React.FC = () => {
               )}
 
               <div className="flex items-center justify-between text-xs text-slate-500 font-sans">
-                <span>{totalCount} {totalCount === 1 ? 'item selecionado' : 'itens selecionados'}</span>
+                <span>{totalCount} {totalCount === 1 ? t('cartItemSelectedSingular') : t('cartItemSelectedPlural')}</span>
                 <button
                   onClick={clearCart}
                   className="text-xs text-red-600 hover:underline font-semibold cursor-pointer"
                 >
-                  Limpar Cesto
+                  {t('cartClear')}
                 </button>
               </div>
 
@@ -214,7 +214,7 @@ export const RequestCartDrawer: React.FC = () => {
                 className="w-full justify-center gap-2"
                 onClick={handleProceedToRequest}
               >
-                <span>Finalizar Pedido de Cotação</span>
+                <span>{t('cartFinalize')}</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>

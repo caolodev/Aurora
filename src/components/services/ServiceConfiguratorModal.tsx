@@ -58,7 +58,7 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Configurar Serviço & Estimativa Tarifária"
+      title={t('configuratorTitle')}
       maxWidth="2xl"
     >
       <div className="space-y-6 text-left font-sans">
@@ -69,7 +69,7 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
               {tariff.budgetCode} · {tariff.categoryLabel[language]}
             </span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Tabela Oficial 2026
+              {t('configuratorOfficialTable')}
             </span>
           </div>
 <h3 className="text-lg sm:text-xl font-bold text-white leading-tight">
@@ -85,21 +85,21 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
         {/* Dynamic Parameter Inputs */}
         <div className="space-y-4">
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 block">
-            Parâmetros da Operação:
+            {t('configuratorParamsHeading')}
           </span>
 
           {/* Fixed & Unit Quantities */}
           {tariff.pricingModel === 'per_unit' && !tariff.unit.includes('CIF') && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label={`Quantidade (${tariff.unitLocalized?.[language] || tariff.unit})`}
+                label={`${t('configuratorQuantityLabel')} (${tariff.unitLocalized?.[language] || tariff.unit})`}
                 type="number"
                 min={1}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
               />
               <Select
-                label="Base / Localidade de Execução"
+                label={t('configuratorLocationLabel')}
                 value={location}
                 onChange={(val) => setLocation(val)}
                 options={[
@@ -117,15 +117,15 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           {tariff.pricingModel === 'weight_tiered' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Peso Bruto Estimado (kg)"
+                label={t('configuratorWeightLabel')}
                 type="number"
                 min={1}
                 value={weightKg}
                 onChange={(e) => setWeightKg(Math.max(1, parseFloat(e.target.value) || 1))}
-                helperText="Tarifa reduzida automática de $0.30/kg para cargas acima de 1000kg."
+                helperText={t('configuratorWeightHelper')}
               />
               <Select
-                label="Aeroporto de Desembaraço"
+                label={t('configuratorAirportLabel')}
                 value={location}
                 onChange={(val) => setLocation(val)}
                 options={[
@@ -140,15 +140,15 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           {tariff.pricingModel === 'percentage_cif' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Valor CIF da Mercadoria em USD"
+                label={t('configuratorCifLabel')}
                 type="number"
                 min={0}
                 value={cifValueUsd}
                 onChange={(e) => setCifValueUsd(Math.max(0, parseFloat(e.target.value) || 0))}
-                helperText="1,00% sobre o valor CIF (Mín. USD 250 | Máx. USD 4.000)."
+                helperText={t('configuratorCifHelper')}
               />
               <Select
-                label="Porto / Posto Aduaneiro"
+                label={t('configuratorPortLabel')}
                 value={location}
                 onChange={(val) => setLocation(val)}
                 options={[
@@ -165,15 +165,15 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           {tariff.pricingModel === 'duration_tiered' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Dias Extras de Escala (Além dos 2 Iniciais)"
+                label={t('configuratorExtraDaysLabel')}
                 type="number"
                 min={0}
                 value={extraDays}
                 onChange={(e) => setExtraDays(Math.max(0, parseInt(e.target.value) || 0))}
-                helperText="Taxa adicional de USD 75.00 por cada dia extra."
+                helperText={t('configuratorExtraDaysHelper')}
               />
               <Select
-                label="Porto / Terminal de Escala"
+                label={t('configuratorPortTerminalLabel')}
                 value={location}
                 onChange={(val) => setLocation(val)}
                 options={[
@@ -191,12 +191,12 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           {tariff.pricingModel === 'percentage_outlays' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Desembolsos Estimados a Adiantar (USD)"
+                label={t('configuratorOutlaysLabel')}
                 type="number"
                 min={0}
                 value={outlaysUsd}
                 onChange={(e) => setOutlaysUsd(Math.max(0, parseFloat(e.target.value) || 0))}
-                helperText="Taxa administrativa de 7,50% sobre adiantamento de taxas a terceiros."
+                helperText={t('configuratorOutlaysHelper')}
               />
             </div>
           )}
@@ -204,13 +204,13 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           {/* Additional Operational Notes */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Notas ou Especificações Especiais
+              {t('configuratorNotesLabel')}
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ex: Nome da embarcação, dimensões do contentor, data de necessidade imediata..."
+              placeholder={t('configuratorNotesPlaceholder')}
               className="w-full text-xs p-2.5 rounded-xs border border-slate-300 focus:border-[#1E5EFF] focus:outline-none"
             />
           </div>
@@ -221,7 +221,7 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
           <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
             <span className="text-xs text-[#38B6FF] font-bold flex items-center gap-1.5">
               <Calculator className="w-4 h-4" />
-              <span>ESTIMATIVA CONFORME TABELA 2026</span>
+              <span>{t('configuratorEstimateBadge')}</span>
             </span>
             <span className="text-[11px] text-slate-400">
               {calculation.formulaDescription}
@@ -230,7 +230,7 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
 
           <div className="flex items-baseline justify-between pt-1">
             <span className="text-xs text-slate-300 font-sans">
-              Total Estimado para {tariff.name[language]}:
+              {t('configuratorTotalLabel')} {tariff.name[language]}:
             </span>
             <div className="text-right">
               <span className="text-2xl sm:text-3xl font-black text-white">
@@ -254,13 +254,18 @@ export const ServiceConfiguratorModal: React.FC<ServiceConfiguratorModalProps> =
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-2">
           <Button variant="outline" size="md" onClick={onClose}>
-            Cancelar
+            {t('configuratorCancel')}
           </Button>
           <Button variant="primary" size="md" onClick={handleAddToCart} className="gap-2">
             <ShoppingBag className="w-4 h-4" />
-            <span>Adicionar ao Pedido de Cotação</span>
+            <span>{t('configuratorAddToCart')}</span>
           </Button>
         </div>
+
+        {/* Disclaimer */}
+        <p className="text-[10px] text-slate-400 font-mono text-center leading-relaxed">
+          {t('configuratorDisclaimer') || 'Estimated based on published tariff. Final quotation subject to operational confirmation.'}
+        </p>
       </div>
     </Modal>
   );

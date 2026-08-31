@@ -26,7 +26,7 @@ export interface ProductItem {
   gallery?: string[];
   standards: string[];
   specifications: ProductSpecification[];
-  availability: 'Pronta Entrega' | 'Sob Encomenda' | 'Hot-Shot 24h';
+  availability: string;
   origin: string;
   complianceDoc?: string;
   isFeatured?: boolean;

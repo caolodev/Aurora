@@ -104,6 +104,4 @@ export const PARTNER_LOGOS = [
   { name: 'Sonangol', category: 'Concessionária' },
 ];
 
-export const PROJECT_CASES = [
-  // Re-export PROJECT_CASES_DATA
-];
+export { PROJECT_CASES_DATA as PROJECT_CASES } from './projects';

@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ShieldCheck, FileText, Calculator, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ShieldCheck, FileText, Calculator, Plus, ShoppingBag, Lock } from 'lucide-react';
 import { SERVICE_CATALOGUE } from '../../data/services/serviceCatalogue';
-import { ABS_TARIFFS_2026 } from '../../data/tariffs/absTariffs2026';
+import { getServiceTariffs } from '../../data/serviceRelations';
 import { routes } from '../../lib/routes';
 import { useLanguage } from '../../context/LanguageContext';
+import { useRequestCart } from '../../context/RequestContext';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { PricingDisplay } from '../../components/services/PricingDisplay';
 import { ServiceConfiguratorModal } from '../../components/services/ServiceConfiguratorModal';
+import { EngagementGate } from '../../components/engagement/EngagementGate';
 import { TariffItem } from '../../types/tariff';
 
 export interface ServiceDetailPageProps {
@@ -17,8 +19,11 @@ export interface ServiceDetailPageProps {
 
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuote }) => {
   const { slug } = useParams<{ slug: string }>();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const { isIdentified } = useRequestCart();
   const [selectedTariff, setSelectedTariff] = useState<TariffItem | null>(null);
+  const [pendingTariff, setPendingTariff] = useState<TariffItem | null>(null);
+  const [isGateOpen, setIsGateOpen] = useState(false);
 
   const service = SERVICE_CATALOGUE.find((s) => s.slug === slug || s.id === slug);
 
@@ -26,10 +31,24 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
     return <Navigate to={routes.services} replace />;
   }
 
-  // Find all tariffs matching this service's budget codes
-  const relatedTariffs = ABS_TARIFFS_2026.filter((t) =>
-    service.budgetCodes.includes(t.budgetCode) || t.category === service.category
-  );
+  const relatedTariffs = getServiceTariffs(service.id);
+
+  const handleConfigure = (tariff: TariffItem) => {
+    if (isIdentified) {
+      setSelectedTariff(tariff);
+    } else {
+      setPendingTariff(tariff);
+      setIsGateOpen(true);
+    }
+  };
+
+  const handleGateUnlock = () => {
+    setIsGateOpen(false);
+    if (pendingTariff) {
+      setSelectedTariff(pendingTariff);
+      setPendingTariff(null);
+    }
+  };
 
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
@@ -45,13 +64,13 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar aos Serviços</span>
+            <span>{t('serviceDetailBack')}</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <Badge variant="blue">SERVIÇO {service.number}</Badge>
+            <Badge variant="blue">{t('serviceDetailServiceLabel')} {service.number}</Badge>
             <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest border border-emerald-500/30 px-2 py-0.5 rounded-xs bg-emerald-500/10">
-              Tabela Oficial 2026
+              {t('serviceDetailOfficialTable')}
             </span>
           </div>
 
@@ -70,7 +89,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
               onClick={() => onOpenQuote(service.id)}
               withArrow
             >
-              Pedir Cotação deste Serviço
+              {t('serviceDetailRequestQuote')}
             </Button>
           </div>
         </div>
@@ -83,7 +102,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-4">
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0A1F44]">
-                Âmbito Operacional & Capacidades Técnicas
+                {t('serviceDetailScopeTitle')}
               </h2>
               <p className="text-base text-slate-600 leading-relaxed font-normal">
                 {service.fullDesc[language]}
@@ -93,7 +112,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
             {/* Capabilities List */}
             <div className="space-y-3">
               <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[#1E5EFF]">
-                Recursos & Procedimentos Incluídos:
+                {t('serviceDetailCapabilitiesHeading')}
               </h3>
               <div className="space-y-2.5 font-mono">
                 {service.capabilities[language].map((cap, cIdx) => (
@@ -111,7 +130,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
             {/* Key Benefit Banner */}
             <div className="p-6 bg-[#050B18] text-white rounded-xs border border-blue-900/50 shadow-xl space-y-2 font-mono">
               <span className="text-[10px] uppercase text-[#38B6FF] font-bold tracking-widest block">
-                COMPROMISSO OPERACIONAL ABS
+                {t('serviceDetailCommitmentLabel')}
               </span>
               <p className="text-sm sm:text-base font-bold text-white leading-relaxed">
                 "{service.keyBenefit[language]}"
@@ -119,50 +138,60 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
             </div>
           </div>
 
-          {/* Sidebar: Official Related Tariffs & Quick Simulation */}
+          {/* Sidebar: Official Related Tariffs */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white p-6 rounded-xs border border-slate-200 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div className="flex items-center gap-2">
                   <Calculator className="w-5 h-5 text-[#1E5EFF]" />
                   <h3 className="text-sm font-bold uppercase tracking-wider text-[#0A1F44] font-mono">
-                    Tarifas Oficiais Aplicáveis
+                    {t('serviceDetailApplicableTariffs')}
                   </h3>
                 </div>
                 <span className="text-[10px] font-mono text-slate-500">
-                  {relatedTariffs.length} Linhas
+                  {relatedTariffs.length} {t('serviceDetailLines')}
                 </span>
               </div>
 
               <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
-                {relatedTariffs.map((t) => (
+                {relatedTariffs.map((tariff) => (
                   <div
-                    key={t.id}
+                    key={tariff.id}
                     className="p-3.5 bg-slate-50 border border-slate-200 rounded-xs space-y-2 group hover:border-[#1E5EFF] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-0.5">
                         <span className="text-[10px] font-mono font-bold uppercase text-[#1E5EFF] block">
-                          {t.budgetCode}
+                          {tariff.budgetCode}
                         </span>
                         <h4 className="text-xs font-bold text-[#0A1F44] leading-snug">
-                          {t.name[language]}
+                          {tariff.name[language]}
                         </h4>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-1 border-t border-slate-200 font-mono">
-                      <div className="text-xs font-black text-[#0A1F44]">
-                        USD {t.price.toFixed(2)} <span className="text-[10px] text-slate-500 font-normal">/ {t.unitLocalized?.[language] || t.unit}</span>
-                      </div>
+                      {isIdentified ? (
+                        <div className="text-xs font-black text-[#0A1F44]">
+                          USD {tariff.price.toFixed(2)} <span className="text-[10px] text-slate-500 font-normal">/ {tariff.unitLocalized?.[language] || tariff.unit}</span>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handleConfigure(tariff)}
+                          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-[#1E5EFF] transition-colors cursor-pointer"
+                        >
+                          <Lock className="w-3 h-3" />
+                          <span>{t('engagementGateViewPricing')}</span>
+                        </button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setSelectedTariff(t)}
+                        onClick={() => handleConfigure(tariff)}
                         className="text-[11px] font-mono py-1 px-2.5 gap-1"
                       >
                         <Plus className="w-3 h-3 text-[#1E5EFF]" />
-                        <span>Configurar</span>
+                        <span>{isIdentified ? t('serviceDetailConfigure') : t('engagementGateViewPricing')}</span>
                       </Button>
                     </div>
                   </div>
@@ -173,7 +202,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
             {/* Standards Strip */}
             <div className="p-4 bg-slate-100 rounded-xs border border-slate-200 text-xs font-mono space-y-1">
               <span className="text-[10px] uppercase text-slate-500 font-bold block">
-                CONFORMIDADE TÉCNICA:
+                {t('serviceDetailTechnicalCompliance')}
               </span>
               <div className="flex flex-wrap gap-2 pt-1">
                 {service.standards.map((std, sIdx) => (
@@ -189,6 +218,17 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ onOpenQuot
           </div>
         </div>
       </div>
+
+      {/* Engagement Gate */}
+      <EngagementGate
+        isOpen={isGateOpen}
+        onClose={() => {
+          setIsGateOpen(false);
+          setPendingTariff(null);
+        }}
+        onUnlock={handleGateUnlock}
+        context="tariff"
+      />
 
       {/* Configurator Modal */}
       {selectedTariff && (

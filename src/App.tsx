@@ -35,6 +35,7 @@ import { ApplyPage } from './abs-pages/Careers/ApplyPage';
 import { InsightsPage } from './abs-pages/Insights/InsightsPage';
 import { ArticleDetailPage } from './abs-pages/Insights/ArticleDetailPage';
 import { ContactPage } from './abs-pages/Contact/ContactPage';
+import { MaritimeCoastPage } from './abs-pages/MaritimeCoast/MaritimeCoastPage';
 import { NotFoundPage } from './abs-pages/NotFoundPage';
 import { routes } from './lib/routes';
 
@@ -221,6 +222,9 @@ export default function App() {
 
             {/* CONTACT */}
             <Route path={routes.contact} element={<PageWrapper><ContactPage /></PageWrapper>} />
+
+            {/* MARITIME COAST */}
+            <Route path={routes.maritimeCoast} element={<PageWrapper><MaritimeCoastPage /></PageWrapper>} />
 
             {/* Legacy redirects */}
             <Route path="/noticias" element={<Navigate to={routes.insights} replace />} />

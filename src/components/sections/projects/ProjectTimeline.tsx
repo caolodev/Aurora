@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, ChevronRight, Clock, FileCheck } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { ProjectTimelineStep } from '../../../types/projects';
 import { cn } from '../../../lib/utils';
 import { Badge } from '../../ui/Badge';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export interface ProjectTimelineProps {
   steps: ProjectTimelineStep[];
@@ -14,6 +15,7 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
   steps,
   className,
 }) => {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!steps || steps.length === 0) return null;
@@ -114,7 +116,9 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44]/80 via-transparent to-transparent" />
               <div className="absolute top-4 left-4">
-                <Badge variant="blue">ETAPA {currentStep.step}</Badge>
+                <Badge variant="blue">
+                  {t('projectDetailStepLabel')} {currentStep.step}
+                </Badge>
               </div>
             </div>
           )}
@@ -123,7 +127,7 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
           <div className={cn(currentStep.image ? 'lg:col-span-7' : 'lg:col-span-12', 'p-6 sm:p-8 space-y-5 text-left')}>
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
-                Fase {currentStep.step}: {currentStep.phase}
+                {t('projectDetailPhaseLabel')} {currentStep.step}: {currentStep.phase}
               </span>
               <h4 className="text-xl sm:text-2xl font-bold text-[#0A1F44] mt-1 leading-snug">
                 {currentStep.title}
@@ -138,7 +142,7 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
             {currentStep.deliverables && currentStep.deliverables.length > 0 && (
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">
-                  Entregáveis & Garantias Desta Etapa:
+                  {t('projectDetailDeliverables')}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {currentStep.deliverables.map((deliv, dIdx) => (
@@ -161,11 +165,11 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
                 disabled={activeIndex === 0}
                 className="font-bold uppercase tracking-wider text-slate-400 hover:text-[#0A1F44] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
-                ← Anterior
+                ← {t('projectDetailPrev')}
               </button>
 
               <span className="font-mono text-slate-400">
-                {activeIndex + 1} de {steps.length}
+                {activeIndex + 1} {t('projectDetailOf')} {steps.length}
               </span>
 
               <button
@@ -173,7 +177,7 @@ export const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
                 disabled={activeIndex === steps.length - 1}
                 className="font-bold uppercase tracking-wider text-[#1E5EFF] hover:text-[#0B3FD1] disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1 cursor-pointer"
               >
-                <span>Próxima</span>
+                <span>{t('projectDetailNext')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>

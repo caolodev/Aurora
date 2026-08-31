@@ -1,239 +1,360 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Anchor, ShieldCheck, Compass, CheckCircle2, ChevronRight, Boxes } from 'lucide-react';
-import { SERVICES_DATA } from '../../data/services';
-import { routes } from '../../lib/routes';
-import { useLanguage } from '../../context/LanguageContext';
-import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
-import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
+import React, { useRef, useState, useCallback, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Anchor,
+  ShieldCheck,
+  Plane,
+  Truck,
+  Warehouse,
+  Users,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { routes } from "../../lib/routes";
+import { useLanguage } from "../../context/LanguageContext";
+import { Badge } from "../ui/Badge";
+import { Button } from "../ui/Button";
 
 export interface ServicesHorizontalScrollProps {
   onOpenQuote: (serviceId?: string) => void;
 }
 
-export const ServicesHorizontalScroll: React.FC<ServicesHorizontalScrollProps> = ({ onOpenQuote }) => {
-  const { language } = useLanguage();
-  const prefersReduced = usePrefersReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Anchor,
+  ShieldCheck,
+  Plane,
+  Truck,
+  Warehouse,
+  Users,
+};
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  });
+export const ServicesHorizontalScroll: React.FC<ServicesHorizontalScrollProps> = ({
+  onOpenQuote,
+}) => {
+  const { t, servicesData } = useLanguage();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const isDraggingRef = useRef(false);
 
-  // Transform vertical progress (0 to 1) into horizontal translation (-68%)
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-66%']);
+  const updateState = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanScrollLeft(scrollLeft > 8);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
 
-  const labelsMap = {
-    pt: {
-      eyebrow: 'SERVIÇOS DE ENGENHARIA & LOGÍSTICA',
-      title: 'Capacidades técnicas e soluções de transporte offshore.',
-      accentWord: 'técnicas',
-      desc: 'Cada operação é planeada com precisão militar, integrando agenciamento, frete heavy-lift, bases de apoio e despacho aduaneiro sem desvios de conformidade.',
-      quoteBtn: 'Cotação Imediata',
-      specsBtn: 'Ver Ficha Técnica',
-      catalogText: 'Procura um plano logístico multimodal integrado com afretamento dedicado?',
-      catalogBtn: 'Ver Catálogo Completo',
-      indicator: 'DESLIZE PARA NAVEGAR',
-    },
-    en: {
-      eyebrow: 'ENGINEERING & LOGISTICS SERVICES',
-      title: 'Technical capabilities and offshore transport solutions.',
-      accentWord: 'capabilities',
-      desc: 'Every operation is planned with military precision, integrating agency, heavy-lift freight, supply bases, and customs clearance with zero compliance deviation.',
-      quoteBtn: 'Immediate Quote',
-      specsBtn: 'View Technical Specs',
-      catalogText: 'Looking for an integrated multimodal logistics plan with dedicated chartering?',
-      catalogBtn: 'View Full Catalog',
-      indicator: 'SCROLL TO EXPLORE',
-    },
-    fr: {
-      eyebrow: "SERVICES D'INGÉNIERIE & LOGISTIQUE",
-      title: 'Capacités techniques et solutions de transport offshore.',
-      accentWord: 'techniques',
-      desc: 'Chaque opération est planifiée avec une précision militaire, intégrant agence, fret lourd, bases de soutien et dédouanement sans écart.',
-      quoteBtn: 'Devis Immédiat',
-      specsBtn: 'Fiche Technique',
-      catalogText: 'Vous recherchez un plan logistique multimodal intégré avec affrètement dédié ?',
-      catalogBtn: 'Catalogue Complet',
-      indicator: 'DÉFILEZ POUR EXPLORER',
-    },
+    // find closest card index
+    const cards = Array.from(el.children) as HTMLElement[];
+    if (cards.length === 0) return;
+    let closest = 0;
+    let minDist = Infinity;
+    const center = scrollLeft + clientWidth / 2;
+    cards.forEach((card, i) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(center - cardCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+    setActive(closest);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    updateState();
+    el.addEventListener("scroll", updateState, { passive: true });
+    window.addEventListener("resize", updateState);
+    return () => {
+      el.removeEventListener("scroll", updateState);
+      window.removeEventListener("resize", updateState);
+    };
+  }, [updateState]);
+
+  const scrollToIndex = useCallback((idx: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const card = el.children[idx] as HTMLElement | undefined;
+    if (!card) return;
+    const left = card.offsetLeft - 16; // account padding
+    el.scrollTo({ left, behavior: "smooth" });
+  }, []);
+
+  const scrollByDir = (dir: -1 | 1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const cardWidth = (el.children[0] as HTMLElement)?.offsetWidth || 360;
+    const gap = 20;
+    el.scrollBy({ left: dir * (cardWidth + gap), behavior: "smooth" });
   };
 
-  const labels = labelsMap[language] || labelsMap.pt;
+  // Autoplay - pausa em hover / interação / drag
+  useEffect(() => {
+    if (isPaused || isDraggingRef.current) return;
+    const id = window.setInterval(() => {
+      const next = (active + 1) % servicesData.length;
+      scrollToIndex(next);
+    }, 4200);
+    return () => window.clearInterval(id);
+  }, [active, isPaused, scrollToIndex, servicesData.length]);
 
   return (
-    <section id="servicos-section" className="relative bg-[#0A1F44] text-white">
-      {/* Top Header Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 pb-8 text-left">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-3xl space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#1E5EFF] animate-ping" />
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.25em] text-[#38B6FF]">
-                {labels.eyebrow}
+    <section id="servicos-section" className="relative bg-[#F8FAFC] text-[#0A1F44] overflow-hidden">
+      {/* vivacidade - elementos absolutos subtis */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* blobs suaves */}
+        <div className="absolute -top-24 -left-20 w-[520px] h-[520px] bg-[#1E5EFF]/[0.06] rounded-full blur-[90px]" />
+        <div className="absolute -bottom-40 -right-24 w-[640px] h-[640px] bg-[#38B6FF]/[0.05] rounded-full blur-[110px]" />
+        {/* grelha muito leve */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#E2E8F0_1px,transparent_1px),linear-gradient(to_bottom,#E2E8F0_1px,transparent_1px)] bg-[size:36px_36px] opacity-[0.18] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,black_35%,transparent_75%)]" />
+        {/* detalhe geométrico - anel */}
+        <div className="hidden lg:block absolute top-16 right-[6%] w-20 h-20 rounded-2xl border border-slate-200/60 bg-white/40 backdrop-blur-sm rotate-6" />
+        <div className="hidden lg:block absolute top-20 right-[7.2%] w-20 h-20 rounded-2xl border border-[#1E5EFF]/10 bg-[#1E5EFF]/[0.03] -rotate-3" />
+        {/* pontilhado */}
+        <div className="hidden lg:block absolute bottom-24 left-[3%] w-16 h-16 opacity-[0.12] bg-[radial-gradient(#0A1F44_1.5px,transparent_1.5px)] [background-size:10px_10px] rounded-lg" />
+        {/* mini accent */}
+        <div className="hidden sm:block absolute top-[42%] left-[1.5%] w-1.5 h-1.5 rounded-[2px] bg-[#1E5EFF]/25 rotate-45" />
+        <div className="hidden sm:block absolute top-[46%] left-[2.8%] w-1 h-1 rounded-[1px] bg-[#38B6FF]/30 rotate-45" />
+      </div>
+      {/* linha superior elegante */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1E5EFF]/15 to-transparent" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        {/* Header - alinhado esquerda + CTA direita */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+          <div className="max-w-2xl text-left space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#1E5EFF] animate-pulse" />
+              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
+                {t("servicesScrollEyebrow")}
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-              Capacidades <em className="accent-word accent-word--white">{labels.accentWord}</em> e soluções de transporte offshore.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed max-w-2xl">
-              {labels.desc}
+            <h2
+              className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[0.95] text-[#0A1F44]"
+              dangerouslySetInnerHTML={{
+                __html: t("servicesScrollTitle")
+                  .replace(
+                    "técnicas",
+                    '<em class="accent-word">técnicas</em>',
+                  )
+                  .replace(
+                    "capabilities",
+                    '<em class="accent-word">capabilities</em>',
+                  )
+                  .replace(
+                    "techniques",
+                    '<em class="accent-word">techniques</em>',
+                  ),
+              }}
+            />
+            <p className="text-sm sm:text-[15px] text-slate-500 leading-relaxed max-w-xl">
+              {t("servicesScrollDesc")}
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             <Link to={routes.services}>
-              <Button
-                variant="outline"
-                size="md"
-                className="border-white/20 text-white hover:bg-white/10 hover:border-white/40"
-                withArrow
-              >
-                {labels.catalogBtn}
+              <Button variant="outline" size="md" withArrow className="bg-white">
+                {t("servicesScrollCatalogBtn")}
               </Button>
             </Link>
+            {/* Desktop arrows - visíveis apenas lg+ */}
+            <div className="hidden lg:flex items-center gap-2 ml-2">
+              <button
+                aria-label="Anterior"
+                onClick={() => scrollByDir(-1)}
+                disabled={!canScrollLeft}
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-[#0A1F44] hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                aria-label="Próximo"
+                onClick={() => scrollByDir(1)}
+                disabled={!canScrollRight}
+                className="w-10 h-10 rounded-full bg-[#0A1F44] border border-[#0A1F44] shadow-sm flex items-center justify-center text-white hover:bg-[#0A1F44]/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Desktop Scroll-Driven Horizontal Track (hidden on mobile, visible on lg+) */}
-      {!prefersReduced ? (
-        <div ref={containerRef} className="hidden lg:block relative h-[300vh]">
-          {/* Sticky Viewport Container */}
-          <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
-            {/* Blueprint Grid Texture */}
-            <div className="pointer-events-none absolute inset-0 opacity-[0.06] bg-[linear-gradient(to_right,#38B6FF_1px,transparent_1px),linear-gradient(to_bottom,#38B6FF_1px,transparent_1px)] bg-[size:40px_40px]" />
+        {/* Carousel - largura normal da section, scroll horizontal com snap */}
+        <div className="relative -mx-4 sm:mx-0">
+          {/* edge fades */}
+          <div className="pointer-events-none hidden sm:block absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#F8FAFC] to-transparent z-10" />
+          <div className="pointer-events-none hidden sm:block absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#F8FAFC] to-transparent z-10" />
 
-            {/* Scroll Indicator Label */}
-            <div className="absolute top-24 right-12 z-20 flex items-center gap-3 font-mono text-xs text-[#38B6FF] tracking-widest uppercase">
-              <span className="w-12 h-[1px] bg-[#38B6FF]/50" />
-              <span>{labels.indicator}</span>
-              <span className="w-3 h-3 rounded-full border border-[#38B6FF] animate-pulse" />
-            </div>
-
-            {/* Horizontal Moving Track */}
-            <motion.div
-              style={{ x }}
-              className="flex items-center gap-8 pl-8 sm:pl-16 pr-32 select-none"
-            >
-              {SERVICES_DATA.map((service, idx) => (
-                <div
+          <div
+            ref={scrollRef}
+            className="flex gap-5 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-smooth px-4 sm:px-1 pb-6 pt-2"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => {
+              isDraggingRef.current = true;
+              setIsPaused(true);
+            }}
+            onTouchEnd={() => {
+              isDraggingRef.current = false;
+              setTimeout(() => setIsPaused(false), 2000);
+            }}
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
+          >
+            {servicesData.map((service) => {
+              const Icon = ICON_MAP[service.iconName] || Anchor;
+              return (
+                <motion.article
                   key={service.id}
-                  className="w-[460px] shrink-0 bg-[#050B18]/90 backdrop-blur-md rounded-sm border border-blue-900/50 hover:border-[#38B6FF]/70 shadow-2xl transition-all duration-300 group hairline-light corner-ticks flex flex-col overflow-hidden"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="group relative shrink-0 snap-start w-[86vw] sm:w-[360px] bg-white rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden"
                 >
-                  {/* Image Header with Index Tag */}
-                  <div className="relative h-60 overflow-hidden bg-slate-900">
+                  {/* Image */}
+                  <div className="relative h-[190px] overflow-hidden bg-slate-100">
                     <img
                       src={service.image}
                       alt={service.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80 group-hover:opacity-100"
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#050B18] via-[#050B18]/40 to-transparent" />
-
-                    <div className="absolute top-4 left-4 bg-white/10 backdrop-blur-md px-3 py-1 rounded-sm text-xs font-mono font-bold text-white border border-white/20">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44]/60 via-[#0A1F44]/10 to-transparent" />
+                    {/* number pill */}
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-[#0A1F44] shadow-sm border border-white/50">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#1E5EFF]" />
                       {service.number}
                     </div>
-
-                    <div className="absolute bottom-4 right-4 w-10 h-10 rounded-sm bg-[#1E5EFF] text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                      <Anchor className="w-5 h-5" />
+                    {/* icon bubble */}
+                    <div className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white shadow-md border border-slate-100 flex items-center justify-center text-[#1E5EFF] group-hover:scale-105 transition-transform">
+                      <Icon className="w-4 h-4" />
                     </div>
                   </div>
 
-                  {/* Body Content */}
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4 text-left">
+                  {/* Body */}
+                  <div className="p-5 flex flex-col flex-1 gap-3 text-left">
                     <div>
-                      <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#38B6FF] mb-1">
-                        SETOR OFFSHORE · OIL & GAS
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#1E5EFF] mb-1">
+                        {t("servicesScrollSectorLabel")}
                       </div>
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#38B6FF] transition-colors leading-snug mb-2">
+                      <h3 className="text-[16px] font-bold leading-snug text-[#0A1F44] line-clamp-2 min-h-[44px]">
                         {service.title}
                       </h3>
-                      <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
+                      <p className="text-[13px] leading-relaxed text-slate-500 line-clamp-2 mt-1.5">
                         {service.shortDesc}
                       </p>
                     </div>
 
-                    {/* Capabilities list */}
-                    {service.capabilities && (
-                      <div className="py-2 border-y border-white/10 space-y-1.5 text-xs text-slate-300 font-mono">
-                        {service.capabilities.slice(0, 2).map((feat, fIdx) => (
-                          <div key={fIdx} className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#38B6FF]" />
-                            <span className="truncate">{feat}</span>
-                          </div>
+                    {service.capabilities?.length ? (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {service.capabilities.slice(0, 2).map((cap, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-100 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-600 max-w-full"
+                          >
+                            <span className="w-1 h-1 rounded-full bg-[#1E5EFF] shrink-0" />
+                            <span className="truncate max-w-[150px]">{cap}</span>
+                          </span>
                         ))}
                       </div>
-                    )}
+                    ) : null}
 
-                    {/* Actions */}
-                    <div className="pt-2 flex items-center justify-between">
+                    <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">
                       <Link
                         to={routes.serviceDetail(service.slug)}
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A1F44] hover:text-[#1E5EFF] transition-colors"
                       >
-                        <span>{labels.specsBtn}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        {t("servicesScrollSpecsBtn")} <ArrowRight size={14} />
                       </Link>
-
                       <button
                         onClick={() => onOpenQuote(service.id)}
-                        className="px-3 py-1.5 rounded-sm bg-white/10 hover:bg-[#1E5EFF] text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center rounded-full bg-[#0A1F44] hover:bg-[#1E5EFF] text-white text-xs font-semibold px-4 py-2 transition-colors"
                       >
-                        {labels.quoteBtn}
+                        {t("servicesScrollQuoteBtn")}
                       </button>
                     </div>
                   </div>
-                </div>
-              ))}
-            </motion.div>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
-      ) : null}
 
-      {/* Mobile / Reduced Motion Fallback: Responsive Touch Carousel / Grid */}
-      <div className={`${!prefersReduced ? 'lg:hidden' : ''} px-4 sm:px-6 py-12`}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SERVICES_DATA.map((service) => (
-            <div
-              key={service.id}
-              className="bg-[#050B18] rounded-sm border border-blue-900/50 p-6 space-y-4 text-left hairline-light"
-            >
-              <div className="relative h-48 rounded-sm overflow-hidden mb-4">
-                <img
-                  src={service.image}
-                  alt={service.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-3 left-3 bg-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-sm text-xs font-mono font-bold text-white">
-                  {service.number}
-                </div>
-              </div>
+        {/* Dots + progress + mobile arrows */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-2">
+          {/* Dots controlado - rounded ligeiro */}
+          <div
+            className="flex items-center gap-2"
+            role="tablist"
+            aria-label="Navegação de serviços"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            {servicesData.map((_, i) => (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={active === i}
+                aria-label={`Ir para serviço ${i + 1}`}
+                onClick={() => {
+                  scrollToIndex(i);
+                  setIsPaused(true);
+                  setTimeout(() => setIsPaused(false), 3500);
+                }}
+                className={`transition-all duration-300 rounded-[4px] ${
+                  active === i
+                    ? "w-7 h-[7px] bg-[#0A1F44] shadow-sm"
+                    : "w-[7px] h-[7px] bg-slate-300 hover:bg-slate-400"
+                }`}
+              />
+            ))}
+          </div>
 
-              <h3 className="text-xl font-bold text-white">{service.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{service.shortDesc}</p>
-
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                <Link
-                  to={routes.serviceDetail(service.slug)}
-                  className="text-xs font-mono font-bold uppercase text-[#38B6FF] flex items-center gap-1"
-                >
-                  <span>{labels.specsBtn}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <button
-                  onClick={() => onOpenQuote(service.id)}
-                  className="px-3 py-1.5 bg-[#1E5EFF] text-white text-xs font-mono font-semibold rounded-sm"
-                >
-                  {labels.quoteBtn}
-                </button>
-              </div>
+          {/* progress line + mobile arrows */}
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="hidden sm:block h-px w-24 bg-slate-200 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-[#1E5EFF]"
+                animate={{ width: `${((active + 1) / servicesData.length) * 100}%` }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              />
             </div>
-          ))}
+            {/* Mobile arrows */}
+            <div className="flex lg:hidden items-center gap-2 ml-auto">
+              <button
+                aria-label="Anterior"
+                onClick={() => scrollByDir(-1)}
+                disabled={!canScrollLeft}
+                className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 disabled:opacity-40"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                aria-label="Próximo"
+                onClick={() => scrollByDir(1)}
+                disabled={!canScrollRight}
+                className="w-9 h-9 rounded-full bg-[#0A1F44] text-white flex items-center justify-center disabled:opacity-40"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+            <span className="hidden sm:inline text-xs font-mono text-slate-400 tabular-nums">
+              {String(active + 1).padStart(2, "0")} / {String(servicesData.length).padStart(2, "0")}
+            </span>
+          </div>
         </div>
       </div>
+
+      <style>{` .scrollbar-hide::-webkit-scrollbar{display:none} .scrollbar-hide{ -ms-overflow-style:none; scrollbar-width:none; } `}</style>
     </section>
   );
 };

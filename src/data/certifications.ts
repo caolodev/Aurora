@@ -12,6 +12,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: '2027',
     badge: 'QUALIDADE GLOBAL',
     standardsAudit: ['Controlo de Não Conformidades', 'Auditorias Internas Semestrais', 'Gestão de Mudança'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'ISO 14001:2015',
@@ -24,6 +25,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: '2027',
     badge: 'CONFORMIDADE AMBIENTAL',
     standardsAudit: ['Plano de Resposta a Derrames SOPEP', 'Reciclagem de Óleos Industriais', 'Monitorização de Emissões'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'ISO 45001:2018',
@@ -36,6 +38,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: '2027',
     badge: 'ZERO ACIDENTES LTI',
     standardsAudit: ['Stop Work Authority (SWA)', 'Journey Management Plan (JMP)', 'Treinamentos OPITO / BOSIET'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'DNV 2.7-1 / EN 12079',
@@ -48,6 +51,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: 'Renovação Contínua',
     badge: 'DNV CERTIFIED',
     standardsAudit: ['Ensaios Não-Destrutivos (NDT/MPI)', 'Testes de Queda e Içamento', 'Certificação de Olhais de Içamento'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'IMDG Code / IATA DGR',
@@ -60,6 +64,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: 'Renovação Contínua',
     badge: 'HAZMAT SPECIALIST',
     standardsAudit: ['Segregação Química em Convés', 'Fichas de Segurança FDS/MSDS', 'Equipas com EPI Químico Nível A/B'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'TRACE International',
@@ -72,6 +77,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: '2027',
     badge: 'TRACE CERTIFIED',
     standardsAudit: ['Due Diligence de Fornecedores', 'Código de Ética Corporativa', 'Canal de Denúncias Independente'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'LEEA / ASME B30',
@@ -84,6 +90,7 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: 'Renovação Contínua',
     badge: 'LEEA MEMBER',
     standardsAudit: ['Testes de Carga semestrais', 'Inspeção Visual e Dimensional', 'Registo Individual de Acessórios'],
+    documentUrl: '/cert.pdf',
   },
   {
     code: 'API Spec Q1 / ISO 29001',
@@ -96,5 +103,6 @@ export const CERTIFICATIONS_DATA: Certification[] = [
     validUntil: '2027',
     badge: 'API COMPLIANT',
     standardsAudit: ['Preservação de Roscas e Conexões', 'Inspeção Eletromagnética de Tubos', 'Rastreabilidade de Moinho 100%'],
+    documentUrl: '/cert.pdf',
   },
 ];

@@ -22,6 +22,7 @@ export type PricingModel =
 export interface TariffItem {
   id: string; // e.g. "item-1.1.1"
   budgetCode: string; // e.g. "AGVSR0001", "AGTRR0101", "GHL0000004", "AGFFR0060"
+  serviceId?: string; // Parent service ID (e.g. "srv-offshore-marine")
   category: TariffCategory;
   categoryLabel: {
     pt: string;

@@ -1,21 +1,46 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, Clock, User, Tag, ArrowRight } from 'lucide-react';
-import { INSIGHTS_ARTICLES_DATA } from '../../data/insights';
+import { ArrowLeft, Calendar, Clock, User, Tag, ArrowRight, Share2 } from 'lucide-react';
 import { routes } from '../../lib/routes';
 import { Badge } from '../../components/ui/Badge';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { progress } = useScrollProgress();
+  const { t, newsArticles } = useLanguage();
 
-  const article = INSIGHTS_ARTICLES_DATA.find((a) => a.slug === slug || a.id === slug);
-  const related = INSIGHTS_ARTICLES_DATA.filter((a) => a.id !== article?.id).slice(0, 2);
+  const article = newsArticles.find((a) => a.slug === slug || a.id === slug);
+  const related = newsArticles.filter((a) => a.id !== article?.id).slice(0, 2);
 
   if (!article) {
-    return <Navigate to={routes.insights} replace />;
+    return (
+      <div className="w-full bg-[#F8FAFC] text-[#0A1F44] py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <h2 className="text-2xl font-bold">{t('articleDetailNotFound')}</h2>
+          <p className="text-sm text-slate-600">{t('articleDetailNotFoundDesc')}</p>
+          <Link to={routes.insights} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1E5EFF] hover:underline">
+            <ArrowLeft className="w-4 h-4" /> {t('articleDetailGoBack')}
+          </Link>
+        </div>
+      </div>
+    );
   }
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    const shareData = { title: article.title, text: article.summary, url };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
@@ -39,7 +64,7 @@ export const ArticleDetailPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar aos Insights</span>
+            <span>{t('articleDetailBack')}</span>
           </Link>
 
           <Badge variant="blue" className="mb-3 w-fit">{article.category}</Badge>
@@ -71,13 +96,20 @@ export const ArticleDetailPage: React.FC = () => {
         </div>
 
         {/* Tags */}
-        <div className="pt-8 border-t border-slate-200 flex flex-wrap gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mr-2">Tags:</span>
-          {article.tags.map((tag, idx) => (
+        <div className="pt-8 border-t border-slate-200 flex flex-wrap gap-2 items-center">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mr-2">{t('articleDetailTagsLabel')}</span>
+          {(article.tags || []).map((tag, idx) => (
             <span key={idx} className="text-xs font-mono font-bold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-sm border border-slate-200">
               #{tag}
             </span>
           ))}
+          <button
+            onClick={handleShare}
+            className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E5EFF] hover:text-[#0A1F44] transition-colors cursor-pointer"
+            aria-label={t('articleDetailShareLabel')}
+          >
+            <Share2 className="w-4 h-4" /> {t('articleDetailShare')}
+          </button>
         </div>
 
         {/* Author Bio */}
@@ -87,7 +119,7 @@ export const ArticleDetailPage: React.FC = () => {
           </div>
           <div>
             <div className="text-sm font-bold text-[#0A1F44]">{article.author}</div>
-            <div className="text-xs text-slate-500">{article.authorRole}</div>
+            <div className="text-xs text-slate-500">{article.authorRole || t('articleDetailAuthorFallback')}</div>
           </div>
         </div>
       </article>
@@ -96,7 +128,7 @@ export const ArticleDetailPage: React.FC = () => {
       {related.length > 0 && (
         <section className="bg-white border-t border-slate-200 py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h3 className="text-2xl font-bold text-[#0A1F44] mb-8">Artigos Relacionados</h3>
+            <h3 className="text-2xl font-bold text-[#0A1F44] mb-8">{t('articleDetailRelatedTitle')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {related.map((rel) => (
                 <Link

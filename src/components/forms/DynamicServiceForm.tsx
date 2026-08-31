@@ -79,15 +79,22 @@ export const DynamicServiceForm: React.FC<DynamicServiceFormProps> = ({
       return;
     }
 
-    // 2. Validate all fields across sections
+    // 2. Validate all fields across sections + corporate contact fields
     const allFields = schema.sections.flatMap((s) => s.fields);
-    const validation = validateFormFields(allFields, formValues, language);
+    const corporateFields: FormFieldSchema[] = [
+      { name: 'company', label: { pt: 'Empresa', en: 'Company', fr: 'Entreprise' }, type: 'text', required: true },
+      { name: 'name', label: { pt: 'Nome', en: 'Name', fr: 'Nom' }, type: 'text', required: true },
+      { name: 'email', label: { pt: 'E-mail', en: 'Email', fr: 'E-mail' }, type: 'email', required: true },
+      { name: 'phone', label: { pt: 'Telefone', en: 'Phone', fr: 'Téléphone' }, type: 'tel', required: true },
+    ];
+    const fieldsToValidate = [...allFields, ...corporateFields];
+    const validation = validateFormFields(fieldsToValidate, formValues, language);
 
     if (!validation.isValid) {
       setErrors(validation.errors);
       // Mark all fields as touched
       const touchedAll: Record<string, boolean> = {};
-      allFields.forEach((f) => (touchedAll[f.name] = true));
+      fieldsToValidate.forEach((f) => (touchedAll[f.name] = true));
       setTouched(touchedAll);
       return;
     }
@@ -206,31 +213,31 @@ export const DynamicServiceForm: React.FC<DynamicServiceFormProps> = ({
       <div className="space-y-4 pt-4 border-t border-slate-200">
         <div className="border-b border-slate-200 pb-2">
           <h4 className="text-sm font-bold uppercase tracking-wider text-[#0A1F44]">
-            Dados de Contacto Corporativo
+            {t('rfqCorporateContactTitle')}
           </h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="Empresa / Entidade Requerente *"
+            label={`${t('rfqCompanyLabel')} *`}
             value={formValues.company || ''}
             onChange={(e) => handleChange('company', e.target.value)}
             error={touched.company ? errors.company : undefined}
           />
           <Input
-            label="Nome do Responsável / Solicitante *"
+            label={`${t('rfqContactNameLabel')} *`}
             value={formValues.name || ''}
             onChange={(e) => handleChange('name', e.target.value)}
             error={touched.name ? errors.name : undefined}
           />
           <Input
-            label="E-mail Corporativo *"
+            label={`${t('rfqCorporateEmailLabel')} *`}
             type="email"
             value={formValues.email || ''}
             onChange={(e) => handleChange('email', e.target.value)}
             error={touched.email ? errors.email : undefined}
           />
           <Input
-            label="Telefone com Indicativo Internacional *"
+            label={`${t('rfqPhoneLabel')} *`}
             type="tel"
             value={formValues.phone || ''}
             onChange={(e) => handleChange('phone', e.target.value)}
@@ -242,13 +249,13 @@ export const DynamicServiceForm: React.FC<DynamicServiceFormProps> = ({
       {/* Urgency Level */}
       <div className="pt-2">
         <Select
-          label={t('urgencyLevel') || 'Nível de Urgência Operacional *'}
+          label={`${t('rfqUrgencyLabel')} *`}
           value={formValues.urgency || 'priority'}
           onChange={(val) => handleChange('urgency', val)}
           options={[
-            { value: 'standard', label: t('standardUrgency') || 'Standard (3 a 7 dias úteis)' },
-            { value: 'priority', label: t('priorityUrgency') || 'Prioritário (24 a 48 horas)' },
-            { value: 'hotshot', label: t('hotshotUrgency') || 'Hot-Shot Crítico / Emergência (< 24 horas)' },
+            { value: 'standard', label: t('rfqUrgencyStandard') },
+            { value: 'priority', label: t('rfqUrgencyPriority') },
+            { value: 'hotshot', label: t('rfqUrgencyHotshot') },
           ]}
         />
       </div>
@@ -263,11 +270,11 @@ export const DynamicServiceForm: React.FC<DynamicServiceFormProps> = ({
           disabled={isSubmitting}
         >
           {isSubmitting ? (
-            <span>{t('submitting') || 'A Processar e Validar...'}</span>
+            <span>{t('rfqSubmitting')}</span>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              <span>{t('submitQuote') || 'Submeter Pedido Formal de Cotação (RFQ)'}</span>
+              <span>{t('rfqSubmitButton')}</span>
             </>
           )}
         </Button>

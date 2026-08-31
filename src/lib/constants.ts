@@ -13,5 +13,6 @@ export const APP_CONFIG = {
     language: 'abs_language',
     requestCart: 'abs_request_cart',
     submittedRfqs: 'abs_submitted_rfqs',
+    customerProfile: 'abs_customer_profile',
   },
 } as const;

@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, AlertTriangle, CheckCircle2, HeartHandshake, Eye, Award } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { assets } from '../../assets';
 import { routes } from '../../lib/routes';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const HsePage: React.FC = () => {
+  const { t } = useLanguage();
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
       {/* Hero Header */}
@@ -17,12 +19,12 @@ export const HsePage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="emerald">POLÍTICA DE SEGURANÇA, SAÚDE & MEIO AMBIENTE</Badge>
+          <Badge variant="emerald">{t('hsePageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Compromisso absoluto com a <em className="accent-word accent-word--white">vida</em> e conformidade ambiental.
+            {t('hsePageHeroTitle')} <em className="accent-word accent-word--white">{t('hsePageHeroTitleAccent')}</em> {t('hsePageHeroTitleSuffix')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Mais de 1.500.000 horas trabalhadas sem incidentes com baixa (LTI). Aplicamos tolerância zero a desvios operacionais e investimos em formação contínua.
+            {t('hsePageHeroDesc')}
           </p>
         </div>
       </div>
@@ -36,14 +38,14 @@ export const HsePage: React.FC = () => {
                 <AlertTriangle className="w-8 h-8 text-white" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-bold">Stop Work Authority (SWA) Incondicional</h3>
+                <h3 className="text-2xl font-bold">{t('hsePageSwaTitle')}</h3>
                 <p className="text-sm text-red-100 max-w-2xl">
-                  Qualquer colaborador da ABS, cliente ou subcontratado tem a autoridade, a responsabilidade e o dever de interromper imediatamente qualquer trabalho caso identifique uma condição insegura.
+                  {t('hsePageSwaDesc')}
                 </p>
               </div>
             </div>
             <div className="text-xs font-mono uppercase tracking-wider font-bold bg-white text-red-700 px-4 py-2 rounded-sm shrink-0">
-              Direito Inegociável
+              {t('hsePageSwaBadge')}
             </div>
           </div>
         </div>
@@ -54,43 +56,43 @@ export const HsePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
           <div className="max-w-3xl mb-12 space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
-              PILARES DE GESTÃO HSE
+              {t('hsePagePillarsEyebrow')}
             </span>
             <h2 className="text-3xl font-bold text-[#0A1F44]">
-              Prevenção sistemática integrada em todos os modais de transporte.
+              {t('hsePagePillarsTitle')}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card variant="white" hasTicks className="space-y-3">
               <div className="text-xs font-mono font-bold text-[#1E5EFF]">01</div>
-              <h4 className="text-base font-bold text-[#0A1F44]">ISO 45001:2018</h4>
+              <h4 className="text-base font-bold text-[#0A1F44]">{t('hsePagePillar1Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Gestão rigorosa de Saúde e Segurança no Trabalho com identificação contínua de perigos e auditorias semestrais.
+                {t('hsePagePillar1Desc')}
               </p>
             </Card>
 
             <Card variant="white" hasTicks className="space-y-3">
               <div className="text-xs font-mono font-bold text-emerald-600">02</div>
-              <h4 className="text-base font-bold text-[#0A1F44]">ISO 14001:2015</h4>
+              <h4 className="text-base font-bold text-[#0A1F44]">{t('hsePagePillar2Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Sistema de Gestão Ambiental, planos de resposta a derrames no mar (SOPEP) e descarte correto de efluentes industriais.
+                {t('hsePagePillar2Desc')}
               </p>
             </Card>
 
             <Card variant="white" hasTicks className="space-y-3">
               <div className="text-xs font-mono font-bold text-amber-600">03</div>
-              <h4 className="text-base font-bold text-[#0A1F44]">Journey Management (JMP)</h4>
+              <h4 className="text-base font-bold text-[#0A1F44]">{t('hsePagePillar3Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Planos de viagem obrigatórios para 100% dos veículos pesados com monitoramento satelital de velocidade e fadiga.
+                {t('hsePagePillar3Desc')}
               </p>
             </Card>
 
             <Card variant="white" hasTicks className="space-y-3">
               <div className="text-xs font-mono font-bold text-blue-600">04</div>
-              <h4 className="text-base font-bold text-[#0A1F44]">Auditorias IOGP</h4>
+              <h4 className="text-base font-bold text-[#0A1F44]">{t('hsePagePillar4Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Alinhamento com as diretrizes da Associação Internacional de Produtores de Petróleo e Gás para transporte e rigging.
+                {t('hsePagePillar4Desc')}
               </p>
             </Card>
           </div>
@@ -100,10 +102,10 @@ export const HsePage: React.FC = () => {
       {/* CTA to Certifications */}
       <section className="py-16 bg-[#0A1F44] text-white text-center">
         <div className="max-w-4xl mx-auto px-4 space-y-6">
-          <h3 className="text-2xl sm:text-3xl font-bold">Consulte as nossas certificações e relatórios de auditoria</h3>
+          <h3 className="text-2xl sm:text-3xl font-bold">{t('hsePageCtaTitle')}</h3>
           <Link to={routes.certifications}>
             <Button variant="light" size="lg" withArrow>
-              Ver Acreditações Oficiais
+              {t('hsePageCtaBtn')}
             </Button>
           </Link>
         </div>

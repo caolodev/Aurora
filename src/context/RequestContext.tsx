@@ -1,18 +1,32 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { ProductItem } from '../types/products';
 import { TariffItem } from '../types/tariff';
 import { PricingParameters, CalculatedPriceResult, CartPricingSummary } from '../types/pricing';
-import { RequestItem, QuoteFormData, SubmittedRfqReceipt } from '../types/request';
+import { CustomerProfile, RequestItem, QuoteFormData, SubmittedRfqReceipt } from '../types/request';
 import { calculateTariffPrice, calculateCartSummary } from '../lib/pricing/pricingEngine';
 import { APP_CONFIG } from '../lib/constants';
 import { generateRfqProtocol } from '../lib/utils';
 import { sanitizeObject } from '../lib/security/sanitization';
 
 interface RequestContextType {
+  // ─── Customer / Lead ───
+  customerProfile: CustomerProfile | null;
+  isIdentified: boolean;
+  setCustomerProfile: (profile: CustomerProfile) => void;
+  clearCustomerProfile: () => void;
+
+  // ─── Request Basket Items ───
   items: RequestItem[];
   totalCount: number;
+  requestSummary: CartPricingSummary;
+  /** @deprecated Use requestSummary */
+  cartSummary: CartPricingSummary;
+
+  // ─── Drawer ───
   isDrawerOpen: boolean;
   setIsDrawerOpen: (open: boolean) => void;
+
+  // ─── Item management ───
   addItem: (product: ProductItem, quantity?: number, notes?: string) => void;
   addServiceItem: (
     tariff: TariffItem,
@@ -22,8 +36,11 @@ interface RequestContextType {
   ) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
+  clearRequest: () => void;
+  /** @deprecated Use clearRequest */
   clearCart: () => void;
-  cartSummary: CartPricingSummary;
+
+  // ─── RFQ Submission ───
   submitRfq: (formData: QuoteFormData) => Promise<SubmittedRfqReceipt>;
   lastSubmittedRfq: SubmittedRfqReceipt | null;
   resetLastSubmittedRfq: () => void;
@@ -32,13 +49,53 @@ interface RequestContextType {
 const RequestContext = createContext<RequestContextType | undefined>(undefined);
 
 export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // ─── Customer Profile (persisted in localStorage) ───
+  const [customerProfile, setCustomerProfileState] = useState<CustomerProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem(APP_CONFIG.storageKeys.customerProfile);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.name === 'string' && typeof parsed.company === 'string') {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+
+  const setCustomerProfile = useCallback((profile: CustomerProfile) => {
+    const sanitized = {
+      name: profile.name.trim(),
+      company: profile.company.trim(),
+    };
+    setCustomerProfileState(sanitized);
+    try {
+      localStorage.setItem(APP_CONFIG.storageKeys.customerProfile, JSON.stringify(sanitized));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const clearCustomerProfile = useCallback(() => {
+    setCustomerProfileState(null);
+    try {
+      localStorage.removeItem(APP_CONFIG.storageKeys.customerProfile);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const isIdentified = customerProfile !== null && customerProfile.name.length > 0 && customerProfile.company.length > 0;
+
+  // ─── Request Basket Items (persisted in localStorage) ───
   const [items, setItems] = useState<RequestItem[]>(() => {
     try {
       const saved = localStorage.getItem(APP_CONFIG.storageKeys.requestCart);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          // Normalize legacy items if any
           return parsed.map((item) => {
             if (item.product && !item.type) {
               return {
@@ -56,7 +113,7 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
       }
     } catch (err) {
-      console.error('Failed to load request cart from localStorage', err);
+      console.error('Failed to load request basket from localStorage', err);
     }
     return [];
   });
@@ -77,13 +134,13 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     try {
-      const saved = JSON.stringify(items);
-      localStorage.setItem(APP_CONFIG.storageKeys.requestCart, saved);
+      localStorage.setItem(APP_CONFIG.storageKeys.requestCart, JSON.stringify(items));
     } catch (err) {
-      console.error('Failed to save request cart to localStorage', err);
+      console.error('Failed to save request basket to localStorage', err);
     }
   }, [items]);
 
+  // ─── Derived state ───
   const totalCount = items.reduce((acc, item) => {
     if (item.type === 'product') {
       return acc + item.item.quantity;
@@ -91,9 +148,10 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return acc + (item.item.parameters.quantity || 1);
   }, 0);
 
-  const cartSummary = useMemo(() => calculateCartSummary(items), [items]);
+  const requestSummary = useMemo(() => calculateCartSummary(items), [items]);
 
-  const addItem = (product: ProductItem, quantity = 1, notes?: string) => {
+  // ─── Item management ───
+  const addItem = useCallback((product: ProductItem, quantity = 1, notes?: string) => {
     const newItem: RequestItem = {
       type: 'product',
       id: `prod-${product.id}`,
@@ -127,39 +185,50 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
 
     setIsDrawerOpen(true);
-  };
+  }, []);
 
-  const addServiceItem = (
-    tariff: TariffItem,
-    parameters: PricingParameters = {},
-    notes?: string,
-    location?: string
-  ) => {
-    const calculatedPrice = calculateTariffPrice(tariff, parameters);
-    const newItem: RequestItem = {
-      type: 'service',
-      id: `srv-${tariff.budgetCode}-${Date.now()}`,
-      item: {
+  const addServiceItem = useCallback(
+    (
+      tariff: TariffItem,
+      parameters: PricingParameters = {},
+      notes?: string,
+      location?: string
+    ) => {
+      const calculatedPrice = calculateTariffPrice(tariff, parameters);
+      const newItem: RequestItem = {
+        type: 'service',
         id: `srv-${tariff.budgetCode}-${Date.now()}`,
-        tariff,
-        parameters,
-        calculatedPrice,
-        notes,
-        location,
-      },
-    };
+        item: {
+          id: `srv-${tariff.budgetCode}-${Date.now()}`,
+          tariff,
+          parameters,
+          calculatedPrice,
+          notes,
+          location,
+        },
+      };
 
-    setItems((prev) => [...prev, newItem]);
-    setIsDrawerOpen(true);
-  };
+      setItems((prev) => [...prev, newItem]);
+      setIsDrawerOpen(true);
+    },
+    []
+  );
 
-  const removeItem = (itemId: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== itemId && (i.type === 'product' ? i.item.product.id !== itemId : true)));
-  };
+  const removeItem = useCallback((itemId: string) => {
+    setItems((prev) =>
+      prev.filter(
+        (i) => i.id !== itemId && (i.type === 'product' ? i.item.product.id !== itemId : true)
+      )
+    );
+  }, []);
 
-  const updateQuantity = (itemId: string, quantity: number) => {
+  const updateQuantity = useCallback((itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeItem(itemId);
+      setItems((prev) =>
+        prev.filter(
+          (i) => i.id !== itemId && (i.type === 'product' ? i.item.product.id !== itemId : true)
+        )
+      );
       return;
     }
     setItems((prev) =>
@@ -183,87 +252,115 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return i;
       })
     );
-  };
+  }, []);
 
-  const clearCart = () => {
+  const clearRequest = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const submitRfq = async (rawFormData: QuoteFormData): Promise<SubmittedRfqReceipt> => {
-    // 1. Sanitize form data
-    const formData = sanitizeObject(rawFormData);
+  // ─── RFQ Submission ───
+  const submitRfq = useCallback(
+    async (rawFormData: QuoteFormData): Promise<SubmittedRfqReceipt> => {
+      const formData = sanitizeObject(rawFormData);
 
-    // 2. Authoritatively recompute all items and totals
-    const authoritativeSummary = calculateCartSummary(items);
-
-    const itemsSummary = items.map((item) => {
-      if (item.type === 'product') {
-        return {
-          title: item.item.product.name,
-          quantity: item.item.quantity,
-        };
-      } else {
-        return {
-          title: item.item.tariff.name.pt,
-          budgetCode: item.item.tariff.budgetCode,
-          quantity: item.item.parameters.quantity || 1,
-          unitPriceUsd: item.item.calculatedPrice.unitPrice,
-          totalUsd: item.item.calculatedPrice.total,
-        };
+      // Auto-fill customer profile if available and not provided
+      if (!formData.company && customerProfile?.company) {
+        formData.company = customerProfile.company;
       }
-    });
+      if (!formData.name && customerProfile?.name) {
+        formData.name = customerProfile.name;
+      }
+      formData.customer = customerProfile || undefined;
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
+      const authoritativeSummary = calculateCartSummary(items);
 
-    const receipt: SubmittedRfqReceipt = {
-      protocol: generateRfqProtocol(),
-      date: new Date().toLocaleDateString('pt-PT', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      formData,
-      itemsCount: items.length,
-      totalEstimatedUsd: authoritativeSummary.totalEstimated,
-      itemsSummary,
-    };
+      const storedLang =
+        (typeof window !== 'undefined'
+          ? (localStorage.getItem('abs_language') as 'pt' | 'en' | 'fr' | null)
+          : null) || 'pt';
+      const dateLocale = storedLang === 'en' ? 'en-US' : storedLang === 'fr' ? 'fr-FR' : 'pt-PT';
 
-    try {
-      const existingHistory = JSON.parse(
-        localStorage.getItem(APP_CONFIG.storageKeys.submittedRfqs) || '[]'
-      );
-      localStorage.setItem(
-        APP_CONFIG.storageKeys.submittedRfqs,
-        JSON.stringify([...existingHistory, receipt])
-      );
-    } catch (err) {
-      console.error('Failed to store RFQ history in localStorage', err);
-    }
+      const itemsSummary = items.map((item) => {
+        if (item.type === 'product') {
+          return {
+            title: item.item.product.name,
+            quantity: item.item.quantity,
+          };
+        } else {
+          return {
+            title: item.item.tariff.name[storedLang] || item.item.tariff.name.pt,
+            budgetCode: item.item.tariff.budgetCode,
+            quantity: item.item.parameters.quantity || 1,
+            unitPriceUsd: item.item.calculatedPrice.unitPrice,
+            totalUsd: item.item.calculatedPrice.total,
+          };
+        }
+      });
 
-    setLastSubmittedRfq(receipt);
-    clearCart();
-    return receipt;
-  };
+      await new Promise((resolve) => setTimeout(resolve, 600));
 
-  const resetLastSubmittedRfq = () => {
+      const receipt: SubmittedRfqReceipt = {
+        protocol: generateRfqProtocol(),
+        date: new Date().toLocaleDateString(dateLocale, {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        formData,
+        itemsCount: items.length,
+        totalEstimatedUsd: authoritativeSummary.totalEstimated,
+        itemsSummary,
+      };
+
+      try {
+        const existingHistory = JSON.parse(
+          localStorage.getItem(APP_CONFIG.storageKeys.submittedRfqs) || '[]'
+        );
+        localStorage.setItem(
+          APP_CONFIG.storageKeys.submittedRfqs,
+          JSON.stringify([...existingHistory, receipt])
+        );
+      } catch (err) {
+        console.error('Failed to store RFQ history in localStorage', err);
+      }
+
+      setLastSubmittedRfq(receipt);
+      setItems([]);
+      return receipt;
+    },
+    [items, customerProfile]
+  );
+
+  const resetLastSubmittedRfq = useCallback(() => {
     setLastSubmittedRfq(null);
-  };
+  }, []);
 
   return (
     <RequestContext.Provider
       value={{
+        // Customer
+        customerProfile,
+        isIdentified,
+        setCustomerProfile,
+        clearCustomerProfile,
+        // Items
         items,
         totalCount,
+        requestSummary,
+        cartSummary: requestSummary, // backward compat alias
+        // Drawer
         isDrawerOpen,
         setIsDrawerOpen,
+        // Item management
         addItem,
         addServiceItem,
         removeItem,
         updateQuantity,
-        clearCart,
-        cartSummary,
+        clearRequest,
+        clearCart: clearRequest, // backward compat alias
+        // RFQ
         submitRfq,
         lastSubmittedRfq,
         resetLastSubmittedRfq,

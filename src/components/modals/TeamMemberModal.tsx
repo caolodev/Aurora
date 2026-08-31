@@ -3,6 +3,7 @@ import { CheckCircle2, Award, Users } from 'lucide-react';
 import { TeamDivision } from '../../types/teams';
 import { Modal } from '../ui/Modal';
 import { Badge } from '../ui/Badge';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface TeamMemberModalProps {
   division: TeamDivision | null;
@@ -13,13 +14,14 @@ export const TeamMemberModal: React.FC<TeamMemberModalProps> = ({
   division,
   onClose,
 }) => {
+  const { t } = useLanguage();
   if (!division) return null;
 
   return (
     <Modal
       isOpen={!!division}
       onClose={onClose}
-      eyebrow="ESTRUTURA ORGANIZACIONAL & EQUIPAS ABS"
+      eyebrow={t('teamsModalEyebrow')}
       title={division.title}
       maxWidth="2xl"
     >
@@ -32,7 +34,7 @@ export const TeamMemberModal: React.FC<TeamMemberModalProps> = ({
             className="w-20 h-20 object-cover rounded-sm border border-slate-300 shrink-0"
           />
           <div className="space-y-1 text-center sm:text-left flex-1">
-            <Badge variant="blue">{division.membersCount} Especialistas Alocados</Badge>
+            <Badge variant="blue">{division.membersCount} {t('teamsModalSpecialists')}</Badge>
             <h4 className="text-lg font-bold text-[#0A1F44]">{division.headName}</h4>
             <p className="text-xs font-semibold text-[#1E5EFF]">{division.headRole}</p>
             <p className="text-xs text-slate-600 leading-relaxed pt-1">
@@ -44,7 +46,7 @@ export const TeamMemberModal: React.FC<TeamMemberModalProps> = ({
         {/* Responsibilities */}
         <div>
           <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 font-mono">
-            Atribuições & Escopo de Operação:
+            {t('teamsModalAssignments')}
           </h5>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {division.responsibilities.map((resp, idx) => (
@@ -62,7 +64,7 @@ export const TeamMemberModal: React.FC<TeamMemberModalProps> = ({
         {/* KPIs */}
         <div>
           <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 font-mono">
-            Indicadores de Desempenho (KPIs):
+            {t('teamsModalKpis')}
           </h5>
           <div className="grid grid-cols-3 gap-3">
             {division.kpis.map((kpi, idx) => (

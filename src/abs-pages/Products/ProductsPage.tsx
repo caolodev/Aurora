@@ -1,33 +1,37 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ShoppingBag, Check, ArrowRight, Package } from 'lucide-react';
+import { Plus, Search, Check, Package, Lock } from 'lucide-react';
 import { assets } from '../../assets';
 import { routes } from '../../lib/routes';
-import { PRODUCTS_DATA } from '../../data/products';
-import { ProductCategory, ProductItem } from '../../types/products';
 import { useRequestCart } from '../../context/RequestContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { EngagementGate } from '../../components/engagement/EngagementGate';
+import { ProductItem } from '../../types/products';
 
 export const ProductsPage: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('todos');
   const [searchQuery, setSearchQuery] = useState('');
-  const { addItem, items } = useRequestCart();
+  const { addItem, items, isIdentified } = useRequestCart();
+  const { t, productsData } = useLanguage();
+  const [isGateOpen, setIsGateOpen] = useState(false);
+  const [pendingProduct, setPendingProduct] = useState<ProductItem | null>(null);
 
   const categories: { id: string; label: string }[] = [
-    { id: 'todos', label: 'Todos os Produtos' },
-    { id: 'octg-pipes', label: 'Tubagem OCTG' },
-    { id: 'subsea-valves', label: 'Válvulas Subsea' },
-    { id: 'dnv-containers', label: 'Contentores DNV' },
-    { id: 'rigging-lifting', label: 'Rigging & Içamento' },
-    { id: 'pumps-flow', label: 'Bombas & Skids' },
-    { id: 'safety-ppe', label: 'Segurança & HSE' },
-    { id: 'chemicals-fluids', label: 'Químicos & Fluidos' },
-    { id: 'marine-equipment', label: 'Equipamentos Marítimos' },
+    { id: 'todos', label: t('productsCategoryAll') },
+    { id: 'octg-pipes', label: t('productsCategoryOctg') },
+    { id: 'subsea-valves', label: t('productsCategorySubsea') },
+    { id: 'dnv-containers', label: t('productsCategoryDnv') },
+    { id: 'rigging-lifting', label: t('productsCategoryRigging') },
+    { id: 'pumps-flow', label: t('productsCategoryPumps') },
+    { id: 'safety-ppe', label: t('productsCategorySafety') },
+    { id: 'chemicals-fluids', label: t('productsCategoryChemicals') },
+    { id: 'marine-equipment', label: t('productsCategoryMarine') },
   ];
 
-  const filteredProducts = PRODUCTS_DATA.filter((p) => {
+  const filteredProducts = productsData.filter((p) => {
     const matchesCat = activeCategory === 'todos' || p.category === activeCategory;
     const matchesSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -40,6 +44,23 @@ export const ProductsPage: React.FC = () => {
     return items.some((item) => item.type === 'product' && item.item.product.id === prodId);
   };
 
+  const handleAdd = (prod: ProductItem) => {
+    if (isIdentified) {
+      addItem(prod, 1);
+    } else {
+      setPendingProduct(prod);
+      setIsGateOpen(true);
+    }
+  };
+
+  const handleGateUnlock = () => {
+    setIsGateOpen(false);
+    if (pendingProduct) {
+      addItem(pendingProduct, 1);
+      setPendingProduct(null);
+    }
+  };
+
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
       {/* Header */}
@@ -49,12 +70,12 @@ export const ProductsPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">CATÁLOGO DE EQUIPAMENTOS & PROCUREMENT</Badge>
+          <Badge variant="blue">{t('productsPageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Equipamentos industriais certificados para <em className="accent-word accent-word--white">Oil & Gas</em>.
+            {t('productsPageTitlePrefix')} <em className="accent-word accent-word--white">{t('productsPageTitleAccent')}</em>{t('productsPageTitleSuffix')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Consulte o nosso catálogo de tubagens OCTG, válvulas submarinas, contentores certificados DNV 2.7-1 e adicione itens ao cesto de solicitação de cotação formal (RFQ).
+            {t('productsPageSubtitle')}
           </p>
         </div>
       </div>
@@ -82,7 +103,7 @@ export const ProductsPage: React.FC = () => {
           {/* Search Input */}
           <div className="w-full md:w-64 shrink-0">
             <Input
-              placeholder="Buscar SKU ou Produto..."
+              placeholder={t('productsPageSearchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               leftElement={<Search className="w-4 h-4" />}
@@ -97,8 +118,8 @@ export const ProductsPage: React.FC = () => {
           {filteredProducts.length === 0 ? (
             <div className="text-center py-20 space-y-3">
               <Package className="w-12 h-12 mx-auto text-slate-400" />
-              <h3 className="text-lg font-bold text-[#0A1F44]">Nenhum produto encontrado</h3>
-              <p className="text-xs text-slate-500">Tente ajustar a sua busca ou categoria.</p>
+              <h3 className="text-lg font-bold text-[#0A1F44]">{t('productsPageEmptyTitle')}</h3>
+              <p className="text-xs text-slate-500">{t('productsPageEmptyDesc')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -108,7 +129,7 @@ export const ProductsPage: React.FC = () => {
                 return (
                   <div
                     key={prod.id}
-                    className="bg-slate-50 border border-slate-200 hover:border-[#1E5EFF] rounded-sm overflow-hidden flex flex-col justify-between group transition-all duration-200 hover:shadow-lg text-left"
+                    className="bg-slate-50 border border-slate-200 hover:border-[#1E5EFF] rounded-sm overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 card-luxury-hover text-left"
                   >
                     <div className="space-y-3">
                       {/* Image */}
@@ -146,19 +167,31 @@ export const ProductsPage: React.FC = () => {
                     {/* Bottom Actions */}
                     <div className="p-4 pt-3 border-t border-slate-200 mt-4 space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-                        <span>Disponibilidade:</span>
+                        <span>{t('productsPageAvailabilityLabel')}</span>
                         <span className="text-[#1E5EFF]">{prod.availability}</span>
                       </div>
 
-                      <Button
-                        variant={inCart ? 'secondary' : 'primary'}
-                        size="sm"
-                        onClick={() => addItem(prod, 1)}
-                        className="w-full justify-center"
-                        leftIcon={inCart ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                      >
-                        {inCart ? 'Adicionado (+1)' : 'Adicionar ao RFQ'}
-                      </Button>
+                      {isIdentified ? (
+                        <Button
+                          variant={inCart ? 'secondary' : 'primary'}
+                          size="sm"
+                          onClick={() => addItem(prod, 1)}
+                          className="w-full justify-center"
+                          leftIcon={inCart ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                        >
+                          {inCart ? t('productsPageAdded') : t('productsPageAddToRfq')}
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleAdd(prod)}
+                          className="w-full justify-center gap-1.5"
+                        >
+                          <Lock className="w-3.5 h-3.5 text-[#1E5EFF]" />
+                          <span>{t('engagementGateViewPricing')}</span>
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );
@@ -167,6 +200,17 @@ export const ProductsPage: React.FC = () => {
           )}
         </div>
       </section>
+
+      {/* Engagement Gate */}
+      <EngagementGate
+        isOpen={isGateOpen}
+        onClose={() => {
+          setIsGateOpen(false);
+          setPendingProduct(null);
+        }}
+        onUnlock={handleGateUnlock}
+        context="product"
+      />
     </div>
   );
 };

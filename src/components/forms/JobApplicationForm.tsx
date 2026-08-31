@@ -5,6 +5,7 @@ import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { Checkbox } from '../ui/Checkbox';
 import { Button } from '../ui/Button';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface JobApplicationFormProps {
   jobId?: string;
@@ -17,6 +18,7 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
   jobTitle,
   onSuccess,
 }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<CandidateApplication>({
     fullName: '',
     email: '',
@@ -50,14 +52,14 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
-    if (!formData.fullName.trim()) newErrors.fullName = 'Indique o seu nome completo.';
+    if (!formData.fullName.trim()) newErrors.fullName = t('jobFormErrorFullName');
     if (!formData.email.trim() || !formData.email.includes('@')) {
-      newErrors.email = 'Indique um e-mail válido.';
+      newErrors.email = t('jobFormErrorEmail');
     }
-    if (!formData.phone.trim()) newErrors.phone = 'Indique o seu número de telefone.';
-    if (!formData.location.trim()) newErrors.location = 'Indique a sua cidade / província de residência.';
-    if (!formData.cvFileName) newErrors.cv = 'Anexe o seu Curriculum Vitae (PDF / DOCX).';
-    if (!formData.acceptTerms) newErrors.acceptTerms = 'É obrigatório aceitar os termos de privacidade.';
+    if (!formData.phone.trim()) newErrors.phone = t('jobFormErrorPhone');
+    if (!formData.location.trim()) newErrors.location = t('jobFormErrorLocation');
+    if (!formData.cvFileName) newErrors.cv = t('jobFormErrorCv');
+    if (!formData.acceptTerms) newErrors.acceptTerms = t('jobFormErrorTerms');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -82,9 +84,9 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
           <CheckCircle2 className="w-10 h-10" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-2xl font-bold text-[#0A1F44]">Candidatura Submetida com Sucesso</h3>
+          <h3 className="text-2xl font-bold text-[#0A1F44]">{t('jobFormSuccessTitle')}</h3>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Obrigado pelo seu interesse em integrar a All Brokerage Solutions (ABS). O nosso departamento de Recursos Humanos analisará o seu perfil.
+            {t('jobFormSuccessDesc')}
           </p>
         </div>
         <div className="pt-2">
@@ -109,7 +111,7 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
               });
             }}
           >
-            Submeter Outra Candidatura
+            {t('jobFormSuccessAnother')}
           </Button>
         </div>
       </div>
@@ -120,16 +122,16 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-4 text-left">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Nome Completo *"
-          placeholder="Ex: Manuel João Silva"
+          label={t('jobFormLabelFullName')}
+          placeholder={t('jobFormPlaceholderFullName')}
           value={formData.fullName}
           onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
           error={errors.fullName}
         />
         <Input
-          label="E-mail *"
+          label={t('jobFormLabelEmail')}
           type="email"
-          placeholder="manuel.silva@exemplo.com"
+          placeholder={t('jobFormPlaceholderEmail')}
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           error={errors.email}
@@ -138,16 +140,16 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Telefone *"
+          label={t('jobFormLabelPhone')}
           type="tel"
-          placeholder="+244 923 000 000"
+          placeholder={t('jobFormPlaceholderPhone')}
           value={formData.phone}
           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
           error={errors.phone}
         />
         <Input
-          label="Localização / Província *"
-          placeholder="Ex: Luanda, Soyo, Cabinda..."
+          label={t('jobFormLabelLocation')}
+          placeholder={t('jobFormPlaceholderLocation')}
           value={formData.location}
           onChange={(e) => setFormData({ ...formData, location: e.target.value })}
           error={errors.location}
@@ -156,15 +158,15 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Perfil no LinkedIn (Opcional)"
+          label={t('jobFormLabelLinkedin')}
           type="url"
-          placeholder="https://linkedin.com/in/perfil"
+          placeholder={t('jobFormPlaceholderLinkedin')}
           value={formData.linkedinUrl}
           onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
         />
         <Input
-          label="Vaga Pretendida"
-          placeholder="Ex: Engenheiro de Rigging Sénior"
+          label={t('jobFormLabelTargetJob')}
+          placeholder={t('jobFormPlaceholderTargetJob')}
           value={formData.targetJobTitle || ''}
           onChange={(e) => setFormData({ ...formData, targetJobTitle: e.target.value })}
           disabled={!!jobTitle}
@@ -174,7 +176,7 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
       {/* CV Upload area prepared for backend API */}
       <div className="space-y-1.5">
         <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1F44]">
-          Curriculum Vitae (PDF / DOCX) *
+          {t('jobFormLabelCv')}
         </label>
         <div className="border border-dashed border-slate-300 rounded-sm p-5 text-center hover:border-[#1E5EFF] transition-colors bg-slate-50/50">
           <input
@@ -194,9 +196,9 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
               <>
                 <Upload className="w-6 h-6 mx-auto text-slate-400" />
                 <div className="text-xs font-bold text-[#0A1F44]">
-                  Clique para selecionar ou arraste o ficheiro
+                  {t('jobFormCvUploadPrompt')}
                 </div>
-                <div className="text-[10px] text-slate-500">Tamanho máximo: 10 MB</div>
+                <div className="text-[10px] text-slate-500">{t('jobFormCvUploadHint')}</div>
               </>
             )}
           </label>
@@ -205,8 +207,8 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
       </div>
 
       <Textarea
-        label="Carta de Apresentação / Mensagem (Opcional)"
-        placeholder="Descreva brevemente a sua experiência e motivação para trabalhar na ABS..."
+        label={t('jobFormLabelCoverLetter')}
+        placeholder={t('jobFormPlaceholderCoverLetter')}
         value={formData.coverLetter}
         onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
         rows={3}
@@ -214,7 +216,7 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
 
       <div className="pt-2">
         <Checkbox
-          label="Declaro que os dados fornecidos são verdadeiros e autorizo o tratamento para fins de recrutamento."
+          label={t('jobFormLabelTerms')}
           checked={formData.acceptTerms}
           onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
         />
@@ -230,7 +232,7 @@ export const JobApplicationForm: React.FC<JobApplicationFormProps> = ({
           className="w-full justify-center"
           leftIcon={<Send className="w-4 h-4" />}
         >
-          Submeter Candidatura Profissional
+          {t('jobFormSubmit')}
         </Button>
       </div>
     </form>

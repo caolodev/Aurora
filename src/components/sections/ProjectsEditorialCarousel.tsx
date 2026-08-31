@@ -1,21 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, Compass, Anchor, Play, Pause } from 'lucide-react';
-import { PROJECT_CASES_DATA } from '../../data/projects';
-import { routes } from '../../lib/routes';
-import { useLanguage } from '../../context/LanguageContext';
-import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
-import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Compass,
+  Anchor,
+  Play,
+  Pause,
+} from "lucide-react";
+import { routes } from "../../lib/routes";
+import { useLanguage } from "../../context/LanguageContext";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import { Badge } from "../ui/Badge";
+import { Button } from "../ui/Button";
 
 export const ProjectsEditorialCarousel: React.FC = () => {
-  const { language } = useLanguage();
+  const { t, projectCases } = useLanguage();
   const prefersReduced = usePrefersReducedMotion();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const total = PROJECT_CASES_DATA.length;
-  const currentProject = PROJECT_CASES_DATA[currentIndex];
+  const total = projectCases.length;
+  const currentProject = projectCases[currentIndex];
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % total);
@@ -36,46 +44,7 @@ export const ProjectsEditorialCarousel: React.FC = () => {
     return () => clearInterval(interval);
   }, [currentIndex, isPaused, prefersReduced, total]);
 
-  const labelsMap = {
-    pt: {
-      eyebrow: 'CASOS DE SUCESSO & PROJETOS',
-      title: 'Execuções reais de alta complexidade técnica e rigor offshore.',
-      accentWord: 'alta complexidade',
-      desc: 'Histórico comprovado em mobilizações de plataformas, transporte de cargas sobredimensionadas e intervenções urgentes 24/7 sem paragens não programadas.',
-      viewAll: 'Ver Todos os Casos',
-      cargoLabel: 'Especificação da Carga:',
-      tonnageLabel: 'Volume / Peso:',
-      resultLabel: 'Resultado Auditado:',
-      exploreProject: 'Explorar Estudo de Caso',
-      autoplayTag: 'AUTOPLAY ATIVO',
-    },
-    en: {
-      eyebrow: 'SUCCESS STORIES & PROJECTS',
-      title: 'Real executions of high technical complexity and offshore rigor.',
-      accentWord: 'high technical complexity',
-      desc: 'Proven track record in rig mobilizations, oversized heavy-lift transports, and 24/7 emergency interventions with zero unscheduled downtime.',
-      viewAll: 'View All Cases',
-      cargoLabel: 'Cargo Specification:',
-      tonnageLabel: 'Volume / Weight:',
-      resultLabel: 'Audited Outcome:',
-      exploreProject: 'Explore Case Study',
-      autoplayTag: 'AUTOPLAY ACTIVE',
-    },
-    fr: {
-      eyebrow: 'CAS DE SUCCÈS & PROJETS',
-      title: 'Exécutions réelles de haute complexité technique et rigueur offshore.',
-      accentWord: 'haute complexité',
-      desc: "Expérience éprouvée dans les mobilisations de plates-formes, transports lourds surdimensionnés et interventions d'urgence 24/7.",
-      viewAll: 'Tous les Cas',
-      cargoLabel: 'Spécification de la cargaison :',
-      tonnageLabel: 'Volume / Poids :',
-      resultLabel: 'Résultat Audité :',
-      exploreProject: 'Explorer l’Étude de Cas',
-      autoplayTag: 'LECTURE AUTO',
-    },
-  };
-
-  const labels = labelsMap[language] || labelsMap.pt;
+  if (!currentProject) return null;
 
   return (
     <section
@@ -86,7 +55,7 @@ export const ProjectsEditorialCarousel: React.FC = () => {
     >
       {/* Decorative Logistics background marks */}
       <div className="pointer-events-none absolute top-10 right-10 text-[10px] font-mono text-slate-400 tracking-widest hidden lg:block">
-        PROJECT LOG // OFFSHORE RIGGING & HEAVY LIFT
+        {t("projectsCarouselProjectLog")}
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left relative z-10">
@@ -96,21 +65,37 @@ export const ProjectsEditorialCarousel: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-[#1E5EFF]" />
               <span className="text-xs font-mono font-bold uppercase tracking-[0.25em] text-[#1E5EFF]">
-                {labels.eyebrow}
+                {t("projectsCarouselEyebrow")}
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0A1F44] leading-tight">
-              Execuções reais de <em className="accent-word">{labels.accentWord}</em> técnica.
-            </h2>
+            <h2
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0A1F44] leading-tight"
+              dangerouslySetInnerHTML={{
+                __html: t("projectsCarouselTitle")
+                  .replace(
+                    "alta complexidade",
+                    '<em class="accent-word">alta complexidade</em>',
+                  )
+                  .replace(
+                    "high technical complexity",
+                    '<em class="accent-word">high technical complexity</em>',
+                  )
+                  .replace(
+                    "haute complexité",
+                    '<em class="accent-word">haute complexité</em>',
+                  ),
+              }}
+            />
+
             <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
-              {labels.desc}
+              {t("projectsCarouselDesc")}
             </p>
           </div>
 
           <div className="flex items-center gap-4">
             <Link to={routes.projects}>
               <Button variant="outline" size="sm" withArrow>
-                {labels.viewAll}
+                {t("projectsCarouselViewAll")}
               </Button>
             </Link>
 
@@ -162,8 +147,7 @@ export const ProjectsEditorialCarousel: React.FC = () => {
                 </span>
                 {!isPaused && (
                   <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-black/50 px-2 py-1 rounded-xs border border-emerald-500/30">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                    {labels.autoplayTag}
+                    {t("projectsCarouselAutoplayTag")}
                   </span>
                 )}
               </div>
@@ -195,16 +179,28 @@ export const ProjectsEditorialCarousel: React.FC = () => {
                   {/* Telemetry specs */}
                   <div className="space-y-2 py-4 border-y border-white/10 text-xs font-mono">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">{labels.cargoLabel}</span>
-                      <span className="text-white font-bold">{currentProject.cargoType}</span>
+                      <span className="text-slate-400">
+                        {t("projectsCarouselCargoLabel")}
+                      </span>
+                      <span className="text-white font-bold">
+                        {currentProject.cargoType}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">{labels.tonnageLabel}</span>
-                      <span className="text-[#38B6FF] font-bold">{currentProject.weight}</span>
+                      <span className="text-slate-400">
+                        {t("projectsCarouselTonnageLabel")}
+                      </span>
+                      <span className="text-[#38B6FF] font-bold">
+                        {currentProject.weight}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-slate-400">{labels.resultLabel}</span>
-                      <span className="text-emerald-400 font-bold">{currentProject.result}</span>
+                      <span className="text-slate-400">
+                        {t("projectsCarouselResultLabel")}
+                      </span>
+                      <span className="text-emerald-400 font-bold">
+                        {currentProject.result}
+                      </span>
                     </div>
                   </div>
                 </motion.div>
@@ -216,7 +212,7 @@ export const ProjectsEditorialCarousel: React.FC = () => {
                   to={routes.projectDetail(currentProject.slug)}
                   className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors"
                 >
-                  <span>{labels.exploreProject}</span>
+                  <span>{t("projectsCarouselExploreProject")}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -225,7 +221,9 @@ export const ProjectsEditorialCarousel: React.FC = () => {
                   <motion.div
                     className="h-full bg-gradient-to-r from-[#1E5EFF] to-[#38B6FF]"
                     initial={false}
-                    animate={{ width: `${((currentIndex + 1) / total) * 100}%` }}
+                    animate={{
+                      width: `${((currentIndex + 1) / total) * 100}%`,
+                    }}
                     transition={{ duration: 0.35 }}
                   />
                 </div>

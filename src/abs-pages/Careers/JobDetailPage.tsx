@@ -1,16 +1,16 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Clock, CheckCircle2, ShieldCheck, Send } from 'lucide-react';
-import { CAREER_POSITIONS_DATA } from '../../data/careers';
+import { ArrowLeft, MapPin, Clock, CheckCircle2 } from 'lucide-react';
 import { routes } from '../../lib/routes';
 import { JobApplicationForm } from '../../components/forms/JobApplicationForm';
 import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const JobDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { t, jobsData } = useLanguage();
 
-  const job = CAREER_POSITIONS_DATA.find((j) => j.slug === id || j.id === id);
+  const job = jobsData.find((j) => j.slug === id || j.id === id);
 
   if (!job) {
     return <Navigate to={routes.careers} replace />;
@@ -26,7 +26,7 @@ export const JobDetailPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar às Vagas</span>
+            <span>{t('jobDetailBack')}</span>
           </Link>
 
           <Badge variant="blue">{job.department}</Badge>
@@ -44,7 +44,7 @@ export const JobDetailPage: React.FC = () => {
               <Clock className="w-4 h-4 text-[#38B6FF]" />
               {job.type} · {job.experienceLevel}
             </span>
-            <span className="text-slate-400">Publicado em: {job.publishedDate}</span>
+            <span className="text-slate-400">{t('jobDetailPublishedAt')} {job.publishedDate}</span>
           </div>
         </div>
       </div>
@@ -55,7 +55,7 @@ export const JobDetailPage: React.FC = () => {
             {/* Left Column: Job Description & Requirements */}
             <div className="lg:col-span-7 space-y-8">
               <div className="space-y-3">
-                <h2 className="text-2xl font-bold text-[#0A1F44]">Resumo da Posição</h2>
+                <h2 className="text-2xl font-bold text-[#0A1F44]">{t('jobDetailSummaryTitle')}</h2>
                 <p className="text-base text-slate-600 leading-relaxed">
                   {job.shortDesc}
                 </p>
@@ -63,7 +63,7 @@ export const JobDetailPage: React.FC = () => {
 
               {/* Responsibilities */}
               <div className="space-y-3">
-                <h3 className="text-lg font-bold text-[#0A1F44]">Principais Responsabilidades</h3>
+                <h3 className="text-lg font-bold text-[#0A1F44]">{t('jobDetailResponsibilitiesTitle')}</h3>
                 <div className="space-y-2">
                   {job.responsibilities.map((resp, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -76,7 +76,7 @@ export const JobDetailPage: React.FC = () => {
 
               {/* Requirements */}
               <div className="space-y-3">
-                <h3 className="text-lg font-bold text-[#0A1F44]">Requisitos Obrigatórios</h3>
+                <h3 className="text-lg font-bold text-[#0A1F44]">{t('jobDetailRequirementsTitle')}</h3>
                 <div className="space-y-2">
                   {job.requirements.map((req, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -88,9 +88,9 @@ export const JobDetailPage: React.FC = () => {
               </div>
 
               {/* Desirable */}
-              {job.desirable && (
+              {job.desirable && job.desirable.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-lg font-bold text-[#0A1F44]">Requisitos Desejáveis</h3>
+                  <h3 className="text-lg font-bold text-[#0A1F44]">{t('jobDetailDesirableTitle')}</h3>
                   <div className="space-y-2">
                     {job.desirable.map((des, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600">
@@ -104,7 +104,7 @@ export const JobDetailPage: React.FC = () => {
 
               {/* Benefits */}
               <div className="space-y-3">
-                <h3 className="text-lg font-bold text-[#0A1F44]">O Que Oferecemos</h3>
+                <h3 className="text-lg font-bold text-[#0A1F44]">{t('jobDetailBenefitsTitle')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {job.benefits.map((ben, idx) => (
                     <div key={idx} className="p-3 bg-blue-50/40 border border-blue-100 rounded-sm text-xs text-[#0A1F44] font-medium">
@@ -120,9 +120,9 @@ export const JobDetailPage: React.FC = () => {
               <div className="p-6 bg-slate-50 border border-slate-200 rounded-sm shadow-sm space-y-4 sticky top-24">
                 <div>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
-                    CANDIDATURA ONLINE
+                    {t('jobDetailApplyEyebrow')}
                   </span>
-                  <h3 className="text-xl font-bold text-[#0A1F44]">Candidatar-se a esta Vaga</h3>
+                  <h3 className="text-xl font-bold text-[#0A1F44]">{t('jobDetailApplyTitle')}</h3>
                 </div>
 
                 <JobApplicationForm jobId={job.id} jobTitle={job.title} />

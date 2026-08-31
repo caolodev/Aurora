@@ -1,13 +1,25 @@
 import React from 'react';
-import { Phone, Mail, MapPin, Globe, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, MapPin, Globe, Clock } from 'lucide-react';
 import { assets } from '../../assets';
-import { routes } from '../../lib/routes';
 import { OPERATIONAL_HUBS } from '../../data/mockData';
 import { ContactForm } from '../../components/forms/ContactForm';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const ContactPage: React.FC = () => {
+  const { t } = useLanguage();
+
+  const getHubTypeLabel = (type: string): string => {
+    const map: Record<string, string> = {
+      'Base Principal': t('geoCoverageHubTypeBasePrincipal'),
+      'Base de Apoio': t('geoCoverageHubTypeBaseApoio'),
+      'Porto Estratégico': t('geoCoverageHubTypePortoEstrategico'),
+      'Hub Internacional': t('geoCoverageHubTypeHubInternacional'),
+    };
+    return map[type] || type;
+  };
+
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
       {/* Header */}
@@ -17,12 +29,14 @@ export const ContactPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">CONTACTOS & BASES OPERACIONAIS</Badge>
+          <Badge variant="blue">{t('contactSubtitle')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Fale diretamente com os nossos <em className="accent-word accent-word--white">especialistas</em>.
+            {t('contactPageHeroTitlePrefix')}
+            <em className="accent-word accent-word--white">{t('contactPageHeroTitleAccent')}</em>
+            {t('contactPageHeroTitleSuffix')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Resposta em até 4 horas para solicitações B2B. Para emergências e situações críticas de downtime, a nossa Central Hot-Shot opera 24/7/365.
+            {t('contactPageHeroDesc')}
           </p>
         </div>
       </div>
@@ -36,10 +50,10 @@ export const ContactPage: React.FC = () => {
             </div>
             <div>
               <div className="text-xs font-mono font-bold uppercase tracking-widest text-red-200">
-                CENTRAL HOT-SHOT 24/7 — ANTI-DOWNTIME
+                {t('contactEmergencyEyebrow')}
               </div>
               <div className="text-base sm:text-lg font-bold text-white">
-                +244 923 000 000 — Atendimento imediato via WhatsApp e chamada de voz
+                {t('contactEmergencyPhoneLabel')}
               </div>
             </div>
           </div>
@@ -47,7 +61,7 @@ export const ContactPage: React.FC = () => {
             href="tel:+244923000000"
             className="px-6 py-2.5 bg-white text-red-700 font-bold text-xs uppercase tracking-wider rounded-sm hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
           >
-            Ligar Agora
+            {t('contactEmergencyCta')}
           </a>
         </div>
       </div>
@@ -60,10 +74,10 @@ export const ContactPage: React.FC = () => {
             <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-sm p-6 sm:p-8 space-y-6">
               <div>
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF] block mb-1">
-                  FORMULÁRIO DE CONTACTO B2B
+                  {t('contactFormEyebrow')}
                 </span>
                 <h2 className="text-2xl font-bold text-[#0A1F44]">
-                  Envie-nos a sua solicitação
+                  {t('contactFormHeading')}
                 </h2>
               </div>
               <ContactForm />
@@ -73,25 +87,25 @@ export const ContactPage: React.FC = () => {
             <div className="lg:col-span-5 space-y-6 text-left">
               <div className="p-6 bg-[#0A1F44] text-white rounded-sm space-y-5 border border-blue-900/50">
                 <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#38B6FF]">
-                  INFORMAÇÕES DE CONTACTO
+                  {t('contactQuickInfoEyebrow')}
                 </div>
 
                 <div className="space-y-4 text-xs">
                   <div className="flex items-start gap-3 pb-4 border-b border-white/10">
                     <Phone className="w-4 h-4 text-[#38B6FF] mt-0.5 shrink-0" />
                     <div>
-                      <div className="font-bold text-slate-200">Linha Direta Operacional</div>
+                      <div className="font-bold text-slate-200">{t('contactQuickPhoneLabel')}</div>
                       <div className="text-white font-mono font-bold text-sm mt-0.5">+244 923 000 000</div>
-                      <div className="text-slate-400 mt-0.5">Hot-Shot & Emergências 24/7</div>
+                      <div className="text-slate-400 mt-0.5">{t('contactQuickPhoneDesc')}</div>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 pb-4 border-b border-white/10">
                     <Mail className="w-4 h-4 text-[#38B6FF] mt-0.5 shrink-0" />
                     <div>
-                      <div className="font-bold text-slate-200">E-mail Operacional</div>
+                      <div className="font-bold text-slate-200">{t('contactQuickEmailOpsLabel')}</div>
                       <div className="text-white font-mono text-sm mt-0.5">operacoes@abs-brokerage.com</div>
-                      <div className="font-bold text-slate-200 mt-3">E-mail Comercial</div>
+                      <div className="font-bold text-slate-200 mt-3">{t('contactQuickEmailComLabel')}</div>
                       <div className="text-white font-mono text-sm mt-0.5">comercial@abs-brokerage.com</div>
                     </div>
                   </div>
@@ -99,17 +113,17 @@ export const ContactPage: React.FC = () => {
                   <div className="flex items-start gap-3 pb-4 border-b border-white/10">
                     <MapPin className="w-4 h-4 text-[#38B6FF] mt-0.5 shrink-0" />
                     <div>
-                      <div className="font-bold text-slate-200">Sede Principal</div>
-                      <div className="text-white mt-0.5">Terminal Portuário de Luanda</div>
-                      <div className="text-slate-300">Luanda, República de Angola</div>
+                      <div className="font-bold text-slate-200">{t('contactQuickAddressLabel')}</div>
+                      <div className="text-white mt-0.5">{t('contactQuickAddressLine1')}</div>
+                      <div className="text-slate-300">{t('contactQuickAddressLine2')}</div>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
                     <Globe className="w-4 h-4 text-[#38B6FF] mt-0.5 shrink-0" />
                     <div>
-                      <div className="font-bold text-slate-200">Presenças Internacionais</div>
-                      <div className="text-white mt-0.5">Lisboa · Houston · Soyo · Cabinda · Lobito</div>
+                      <div className="font-bold text-slate-200">{t('contactQuickIntlLabel')}</div>
+                      <div className="text-white mt-0.5">{t('contactQuickIntlValue')}</div>
                     </div>
                   </div>
                 </div>
@@ -118,7 +132,7 @@ export const ContactPage: React.FC = () => {
               {/* ISO Badge Card */}
               <Card variant="white" hasTicks className="space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
-                  COMPLIANCE & CERTIFICAÇÕES
+                  {t('contactComplianceEyebrow')}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {['ISO 9001', 'ISO 14001', 'ISO 45001', 'DNV 2.7-1', 'TRACE', 'API Spec Q1'].map((c) => (
@@ -128,7 +142,7 @@ export const ContactPage: React.FC = () => {
                   ))}
                 </div>
                 <p className="text-xs text-slate-500">
-                  Auditadas anualmente por entidades certificadoras independentes internacionais.
+                  {t('contactComplianceDesc')}
                 </p>
               </Card>
             </div>
@@ -141,10 +155,10 @@ export const ContactPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
           <div className="mb-10 space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF] block">
-              REDE GLOBAL DE BASES
+              {t('contactHubsEyebrow')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0A1F44]">
-              Presenças operacionais e hubs internacionais
+              {t('contactHubsTitle')}
             </h2>
           </div>
 
@@ -156,7 +170,7 @@ export const ContactPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono font-bold text-[#1E5EFF] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-sm">
-                    {hub.type}
+                    {getHubTypeLabel(hub.type)}
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">{hub.country}</span>
                 </div>
@@ -173,7 +187,7 @@ export const ContactPage: React.FC = () => {
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 text-xs font-mono font-bold text-emerald-600">
-                  {hub.activeOperations} operações ativas
+                  {hub.activeOperations} {t('hubActiveOps')}
                 </div>
               </div>
             ))}

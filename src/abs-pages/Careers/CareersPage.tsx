@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, MapPin, Clock, ArrowRight, CheckCircle2, Award, Users } from 'lucide-react';
+import { MapPin, Clock, CheckCircle2, Award, Users } from 'lucide-react';
 import { assets } from '../../assets';
 import { routes } from '../../lib/routes';
-import { CAREER_POSITIONS_DATA } from '../../data/careers';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const CareersPage: React.FC = () => {
-  const [selectedDept, setSelectedDept] = useState<string>('todos');
+  const { t, careersData } = useLanguage();
+  const [selectedDept, setSelectedDept] = useState<string>('all');
 
-  const departments = ['todos', 'Engenharia & Rigging', 'Operações Marítimas', 'Procurement & Compras', 'HSE & Segurança'];
+  const allLabel = t('careersPageFilterAll');
+  const departments: string[] = ['all', ...Array.from(new Set(careersData.map((job) => job.department)))];
 
   const filteredJobs =
-    selectedDept === 'todos'
-      ? CAREER_POSITIONS_DATA
-      : CAREER_POSITIONS_DATA.filter((job) => job.department === selectedDept);
+    selectedDept === 'all'
+      ? careersData
+      : careersData.filter((job) => job.department === selectedDept);
 
   return (
     <div className="w-full bg-[#F8FAFC] text-[#0A1F44]">
@@ -27,12 +29,12 @@ export const CareersPage: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#050B18]/95 via-[#050B18]/80 to-[#050B18]/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-4">
-          <Badge variant="blue">OPORTUNIDADES & CARREIRAS</Badge>
+          <Badge variant="blue">{t('careersPageBadge')}</Badge>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
-            Construa o seu futuro na <em className="accent-word accent-word--white">logística</em> de energia.
+            {t('careersPageTitleStart')} <em className="accent-word accent-word--white">{t('careersPageTitleAccent')}</em> {t('careersPageTitleEnd')}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Faça parte de uma equipa dinâmica que move as maiores operações de óleo e gás da África Ocidental.
+            {t('careersPageSubtitle')}
           </p>
         </div>
       </div>
@@ -43,25 +45,25 @@ export const CareersPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <Card variant="slate" hasTicks className="space-y-3">
               <Award className="w-8 h-8 text-[#1E5EFF]" />
-              <h3 className="text-lg font-bold text-[#0A1F44]">Desenvolvimento Contínuo</h3>
+              <h3 className="text-lg font-bold text-[#0A1F44]">{t('careersPageCulture1Title')}</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Formação técnica especializada, certificações LEEA, DNV, OPITO e planos de progressão claros.
+                {t('careersPageCulture1Desc')}
               </p>
             </Card>
 
             <Card variant="slate" hasTicks className="space-y-3">
               <Users className="w-8 h-8 text-[#1E5EFF]" />
-              <h3 className="text-lg font-bold text-[#0A1F44]">Ambiente Multicultural</h3>
+              <h3 className="text-lg font-bold text-[#0A1F44]">{t('careersPageCulture2Title')}</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Integração diária com clientes globais, operadoras multinacionais e fornecedores mundiais.
+                {t('careersPageCulture2Desc')}
               </p>
             </Card>
 
             <Card variant="slate" hasTicks className="space-y-3">
               <CheckCircle2 className="w-8 h-8 text-[#1E5EFF]" />
-              <h3 className="text-lg font-bold text-[#0A1F44]">Segurança em Primeiro Lugar</h3>
+              <h3 className="text-lg font-bold text-[#0A1F44]">{t('careersPageCulture3Title')}</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Cultura inegociável de respeito à vida com mais de 1.5M horas sem incidentes LTI.
+                {t('careersPageCulture3Desc')}
               </p>
             </Card>
           </div>
@@ -74,10 +76,10 @@ export const CareersPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
-                VAGAS ABERTAS
+                {t('careersPageOpenPositionsEyebrow')}
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0A1F44]">
-                Posições Disponíveis Atualmente ({filteredJobs.length})
+                {t('careersPagePositionsTitle')} ({filteredJobs.length})
               </h2>
             </div>
 
@@ -93,7 +95,7 @@ export const CareersPage: React.FC = () => {
                       : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  {dept === 'todos' ? 'Todos' : dept}
+                  {dept === 'all' ? allLabel : dept}
                 </button>
               ))}
             </div>
@@ -137,7 +139,7 @@ export const CareersPage: React.FC = () => {
                 <div className="flex items-center gap-3 shrink-0">
                   <Link to={routes.jobDetail(job.slug)}>
                     <Button variant="primary" size="sm" withArrow>
-                      Ver Detalhes & Candidatar
+                      {t('careersPageViewDetails')}
                     </Button>
                   </Link>
                 </div>
@@ -148,14 +150,14 @@ export const CareersPage: React.FC = () => {
           {/* Spontaneous Application CTA */}
           <div className="mt-12 p-8 bg-[#0A1F44] text-white rounded-sm flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1">
-              <h4 className="text-lg font-bold text-white">Não encontrou a sua vaga ideal?</h4>
+              <h4 className="text-lg font-bold text-white">{t('careersPageSpontaneousTitle')}</h4>
               <p className="text-xs text-slate-300">
-                Envie-nos a sua candidatura espontânea. O nosso banco de talentos é consultado regularmente para novos projetos.
+                {t('careersPageSpontaneousDesc')}
               </p>
             </div>
             <Link to={routes.apply}>
               <Button variant="light" size="sm" withArrow>
-                Candidatura Espontânea
+                {t('careersPageSpontaneousButton')}
               </Button>
             </Link>
           </div>

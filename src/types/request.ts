@@ -2,6 +2,11 @@ import { ProductItem } from './products';
 import { TariffItem } from './tariff';
 import { PricingParameters, CalculatedPriceResult } from './pricing';
 
+export interface CustomerProfile {
+  name: string;
+  company: string;
+}
+
 export interface ServiceRequestItem {
   id: string; // Unique cart line ID
   tariff: TariffItem;
@@ -38,6 +43,7 @@ export interface QuoteFormData {
   name: string;
   email: string;
   phone: string;
+  customer?: CustomerProfile;
   serviceCategory?: string;
   budgetCode?: string;
   serviceType?: string;

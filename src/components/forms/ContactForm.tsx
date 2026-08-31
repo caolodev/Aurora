@@ -4,12 +4,14 @@ import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Textarea } from '../ui/Textarea';
 import { Button } from '../ui/Button';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface ContactFormProps {
   onSuccess?: () => void;
 }
 
 export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
+  const { t } = useLanguage();
   const [formState, setFormState] = useState({
     nome: '',
     empresa: '',
@@ -25,13 +27,13 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formState.nome.trim()) newErrors.nome = 'Indique o seu nome completo.';
-    if (!formState.empresa.trim()) newErrors.empresa = 'Indique a sua empresa.';
+    if (!formState.nome.trim()) newErrors.nome = t('contactFormErrName');
+    if (!formState.empresa.trim()) newErrors.empresa = t('contactFormErrCompany');
     if (!formState.email.trim() || !formState.email.includes('@')) {
-      newErrors.email = 'Indique um e-mail corporativo válido.';
+      newErrors.email = t('contactFormErrEmail');
     }
-    if (!formState.telefone.trim()) newErrors.telefone = 'Indique o telefone.';
-    if (!formState.mensagem.trim()) newErrors.mensagem = 'Por favor, escreva a sua mensagem.';
+    if (!formState.telefone.trim()) newErrors.telefone = t('contactFormErrPhone');
+    if (!formState.mensagem.trim()) newErrors.mensagem = t('contactFormErrMsg');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -54,9 +56,10 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
           <CheckCircle2 className="w-10 h-10" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-2xl font-bold text-[#0A1F44]">Mensagem Enviada com Sucesso</h3>
+          <h3 className="text-2xl font-bold text-[#0A1F44]">{t('contactSuccessAltTitle')}</h3>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Agradecemos o seu contacto. Um dos nossos especialistas de operações entrará em contacto com <strong className="text-[#0A1F44]">{formState.email}</strong> nas próximas horas úteis.
+            {t('contactSuccessAltDescPrefix')} <strong className="text-[#0A1F44]">{formState.email}</strong>{' '}
+            {t('contactSuccessAltDescSuffix')}
           </p>
         </div>
         <div className="pt-2">
@@ -75,7 +78,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
               });
             }}
           >
-            Enviar Outra Mensagem
+            {t('contactBtnSendAnother')}
           </Button>
         </div>
       </div>
@@ -86,15 +89,15 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
     <form onSubmit={handleSubmit} className="space-y-4 text-left">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Nome Completo *"
-          placeholder="Ex: Manuel Silva"
+          label={t('contactLabelName')}
+          placeholder={t('contactPlaceholderName')}
           value={formState.nome}
           onChange={(e) => setFormState({ ...formState, nome: e.target.value })}
           error={errors.nome}
         />
         <Input
-          label="Empresa / Organização *"
-          placeholder="Ex: Sonangol / TotalEnergies / Subsea7"
+          label={t('contactLabelCompany')}
+          placeholder={t('contactPlaceholderCompanyAlt')}
           value={formState.empresa}
           onChange={(e) => setFormState({ ...formState, empresa: e.target.value })}
           error={errors.empresa}
@@ -103,17 +106,17 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="E-mail Corporativo *"
+          label={t('contactLabelEmail')}
           type="email"
-          placeholder="manuel.silva@empresa.com"
+          placeholder={t('contactPlaceholderEmail')}
           value={formState.email}
           onChange={(e) => setFormState({ ...formState, email: e.target.value })}
           error={errors.email}
         />
         <Input
-          label="Telefone / WhatsApp *"
+          label={t('contactLabelPhoneAlt')}
           type="tel"
-          placeholder="+244 923 000 000"
+          placeholder={t('contactPlaceholderPhone')}
           value={formState.telefone}
           onChange={(e) => setFormState({ ...formState, telefone: e.target.value })}
           error={errors.telefone}
@@ -121,22 +124,22 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
       </div>
 
       <Select
-        label="Assunto da Mensagem"
+        label={t('contactLabelSubjectAlt')}
         value={formState.assunto}
         onChange={(val) => setFormState({ ...formState, assunto: val })}
         options={[
-          { value: 'Cotação de Transporte Offshore', label: 'Cotação de Transporte Offshore / Maritime Support' },
-          { value: 'Serviço Hot-Shot de Emergência 24h', label: 'Serviço Hot-Shot de Emergência 24h (Anti-Downtime)' },
-          { value: 'Operação Heavy Lift & Carga de Projeto', label: 'Operação Heavy Lift & Carga de Projeto (SPMT)' },
-          { value: 'Armazenamento & Gestão WMS / OCTG', label: 'Armazenamento & Gestão WMS / Pátio OCTG' },
-          { value: 'Procurement & Aquisições Industriais', label: 'Procurement & Fornecimento Industrial' },
-          { value: 'Outro Assunto / Parceria Institucional', label: 'Outro Assunto / Parceria Institucional' },
+          { value: 'Cotação de Transporte Offshore', label: t('contactSubjectOptionQuote') },
+          { value: 'Serviço Hot-Shot de Emergência 24h', label: t('contactSubjectOptionHotshot') },
+          { value: 'Operação Heavy Lift & Carga de Projeto', label: t('contactSubjectOptionHeavyLift') },
+          { value: 'Armazenamento & Gestão WMS / OCTG', label: t('contactSubjectOptionStorage') },
+          { value: 'Procurement & Aquisições Industriais', label: t('contactSubjectOptionProcurement') },
+          { value: 'Outro Assunto / Parceria Institucional', label: t('contactSubjectOptionOther') },
         ]}
       />
 
       <Textarea
-        label="Mensagem / Detalhes da Solicitação *"
-        placeholder="Descreva as especificações da carga, rotas ou dúvidas operacionais..."
+        label={t('contactLabelMsgAlt')}
+        placeholder={t('contactPlaceholderMsgAlt')}
         value={formState.mensagem}
         onChange={(e) => setFormState({ ...formState, mensagem: e.target.value })}
         error={errors.mensagem}
@@ -152,7 +155,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccess }) => {
           className="w-full justify-center"
           leftIcon={<Send className="w-4 h-4" />}
         >
-          Enviar Mensagem
+          {isSubmitting ? t('contactBtnSubmitting') : t('contactBtnSend')}
         </Button>
       </div>
     </form>

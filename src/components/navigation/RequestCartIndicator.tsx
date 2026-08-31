@@ -10,7 +10,7 @@ export const RequestCartIndicator: React.FC = () => {
     <button
       onClick={() => setIsDrawerOpen(true)}
       className="relative p-2.5 rounded-sm bg-white/10 hover:bg-[#1E5EFF] text-white transition-all cursor-pointer flex items-center gap-2 select-none group"
-      aria-label={`Ver cesta de solicitação (${totalCount} itens)`}
+      aria-label={`Request Basket (${totalCount} ${totalCount === 1 ? 'item' : 'items'})`}
     >
       <div className="relative group">
         <ShoppingBag className="w-4 h-4 text-[#050B18] group-hover:text-white transition-all group-hover:scale-110 transition-transform" />

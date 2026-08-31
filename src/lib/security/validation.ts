@@ -29,6 +29,11 @@ export function validateFormFields(
       en: 'Please enter a valid phone number.',
       fr: 'Veuillez saisir un numéro de téléphone valide.',
     },
+    invalidNumber: {
+      pt: 'Valor numérico inválido.',
+      en: 'Invalid numeric value.',
+      fr: 'Valeur numérique invalide.',
+    },
     minVal: {
       pt: 'O valor mínimo admitido é',
       en: 'Minimum allowed value is',
@@ -73,7 +78,7 @@ export function validateFormFields(
       } else if (field.type === 'number') {
         const num = Number(val);
         if (isNaN(num)) {
-          errors[field.name] = 'Valor numérico inválido.';
+          errors[field.name] = errorMessages.invalidNumber[language];
         } else {
           if (field.min !== undefined && num < field.min) {
             errors[field.name] = `${errorMessages.minVal[language]} ${field.min}.`;

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ShieldCheck, ArrowRight, Activity } from 'lucide-react';
-import { BUSINESS_AREAS } from '../../data/business';
+import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { routes } from '../../lib/routes';
+import { useLanguage } from '../../context/LanguageContext';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -13,8 +13,9 @@ export interface BusinessDetailPageProps {
 
 export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQuote }) => {
   const { slug } = useParams<{ slug: string }>();
+  const { t, businessAreasData } = useLanguage();
 
-  const business = BUSINESS_AREAS.find((b) => b.slug === slug || b.id === slug);
+  const business = businessAreasData.find((b) => b.slug === slug || b.id === slug);
 
   if (!business) {
     return <Navigate to={routes.business} replace />;
@@ -34,10 +35,10 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38B6FF] hover:text-white transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar aos Negócios</span>
+            <span>{t('bizDetailBack')}</span>
           </Link>
 
-          <Badge variant="blue">SETOR DE ATIVIDADE OIL & GAS</Badge>
+          <Badge variant="blue">{t('bizDetailBadge')}</Badge>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-3xl leading-tight">
             {business.title}
@@ -49,7 +50,7 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
 
           <div className="pt-4">
             <Button variant="light" size="lg" onClick={() => onOpenQuote()} withArrow>
-              Solicitar Proposta para este Setor
+              {t('bizDetailCta')}
             </Button>
           </div>
         </div>
@@ -80,7 +81,7 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
             <div className="lg:col-span-8 space-y-8">
               <div className="space-y-4">
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#0A1F44]">
-                  Escopo e Infraestrutura Dedicada
+                  {t('bizDetailScopeTitle')}
                 </h2>
                 <p className="text-slate-600 leading-relaxed text-base">
                   {business.fullDesc}
@@ -89,7 +90,7 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
 
               <div className="space-y-4">
                 <h3 className="text-xl font-bold text-[#0A1F44]">
-                  Capacidades & Serviços Inclusos
+                  {t('bizDetailCapabilitiesTitle')}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {business.capabilities.map((cap, idx) => (
@@ -108,7 +109,7 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
             <div className="lg:col-span-4 space-y-6">
               <Card variant="white" hasTicks className="space-y-4">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-[#0A1F44] font-mono">
-                  Normas & Compliance do Setor
+                  {t('bizDetailStandardsTitle')}
                 </h4>
                 <div className="space-y-2">
                   {business.standards.map((std, idx) => (
@@ -125,7 +126,7 @@ export const BusinessDetailPage: React.FC<BusinessDetailPageProps> = ({ onOpenQu
 
               <div className="p-6 bg-slate-50 border border-slate-200 rounded-sm space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1F44] font-mono">
-                  Serviços Relacionados
+                  {t('bizDetailRelatedServicesTitle')}
                 </h4>
                 <div className="space-y-2">
                   {business.relatedServices.map((srvId) => (

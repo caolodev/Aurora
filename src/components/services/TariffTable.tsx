@@ -1,13 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { TariffItem, TariffCategory } from '../../types/tariff';
 import { ABS_TARIFFS_2026, TARIFF_CATEGORIES } from '../../data/tariffs/absTariffs2026';
 import { useLanguage } from '../../context/LanguageContext';
+import { useRequestCart } from '../../context/RequestContext';
 import { PricingDisplay } from './PricingDisplay';
 import { ServiceConfiguratorModal } from './ServiceConfiguratorModal';
+import { EngagementGate } from '../engagement/EngagementGate';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
-import { Search, Filter, Plus, ShieldCheck, CheckCircle2, FileText, ArrowRight } from 'lucide-react';
+import { Search, Filter, Plus, ShieldCheck, Lock, CheckCircle2, FileText, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export interface TariffTableProps {
   initialCategory?: TariffCategory;
@@ -18,13 +21,24 @@ export const TariffTable: React.FC<TariffTableProps> = ({
   initialCategory,
   onSelectTariff,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const { isIdentified } = useRequestCart();
 
   const [selectedCategory, setSelectedCategory] = useState<TariffCategory | 'all'>(
     initialCategory || 'all'
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [configuringTariff, setConfiguringTariff] = useState<TariffItem | null>(null);
+  const [pendingTariff, setPendingTariff] = useState<TariffItem | null>(null);
+  const [isGateOpen, setIsGateOpen] = useState(false);
+  const [pricesRevealed, setPricesRevealed] = useState(false);
+
+  // Trigger price reveal animation when user becomes identified
+  useEffect(() => {
+    if (isIdentified && !pricesRevealed) {
+      setPricesRevealed(true);
+    }
+  }, [isIdentified, pricesRevealed]);
 
   const filteredTariffs = useMemo(() => {
     return ABS_TARIFFS_2026.filter((t) => {
@@ -42,10 +56,30 @@ export const TariffTable: React.FC<TariffTableProps> = ({
   }, [selectedCategory, searchQuery]);
 
   const handleConfigure = (tariff: TariffItem) => {
-    if (onSelectTariff) {
-      onSelectTariff(tariff);
+    if (isIdentified) {
+      // Already identified — open configurator directly
+      if (onSelectTariff) {
+        onSelectTariff(tariff);
+      } else {
+        setConfiguringTariff(tariff);
+      }
     } else {
-      setConfiguringTariff(tariff);
+      // Not identified — gate first, then open configurator
+      setPendingTariff(tariff);
+      setIsGateOpen(true);
+    }
+  };
+
+  const handleGateUnlock = () => {
+    setIsGateOpen(false);
+    // After identification, open the pending tariff configurator
+    if (pendingTariff) {
+      if (onSelectTariff) {
+        onSelectTariff(pendingTariff);
+      } else {
+        setConfiguringTariff(pendingTariff);
+      }
+      setPendingTariff(null);
     }
   };
 
@@ -58,14 +92,14 @@ export const TariffTable: React.FC<TariffTableProps> = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Pesquisar por Código de Orçamento (ex: AGVSR0045, AGFFR0113) ou serviço..."
+            placeholder={t('tariffSearchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xs border border-slate-200 focus:border-[#1E5EFF] focus:outline-none font-mono"
           />
         </div>
 
-        {/* Categories Quick Filter Dropdown on Mobile / Scrollable Tabs on Desktop */}
+        {/* Categories Quick Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none font-mono text-xs">
           <button
             onClick={() => setSelectedCategory('all')}
@@ -75,7 +109,7 @@ export const TariffTable: React.FC<TariffTableProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Todos ({ABS_TARIFFS_2026.length})
+            {t('tariffFilterAll')} ({ABS_TARIFFS_2026.length})
           </button>
           {TARIFF_CATEGORIES.map((cat) => (
             <button
@@ -99,18 +133,18 @@ export const TariffTable: React.FC<TariffTableProps> = ({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#0A1F44] text-white border-b border-blue-950 font-mono">
-                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">Código</th>
-                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">Serviço / Descrição Oficial</th>
-                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">Categoria</th>
-                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold text-right">Tarifa Oficial (USD)</th>
-                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold text-center">Ação</th>
+                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">{t('tariffTableHeaderCode')}</th>
+                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">{t('tariffTableHeaderService')}</th>
+                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold">{t('tariffTableHeaderCategory')}</th>
+                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold text-right">{t('tariffTableHeaderPrice')}</th>
+                <th className="py-3 px-4 uppercase tracking-wider text-[11px] font-bold text-center">{t('tariffTableHeaderAction')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-sans">
               {filteredTariffs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-400 font-mono text-xs">
-                    Nenhum item encontrado com os critérios de pesquisa.
+                    {t('tariffTableEmpty')}
                   </td>
                 </tr>
               ) : (
@@ -143,14 +177,37 @@ export const TariffTable: React.FC<TariffTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Price & Unit */}
+                    {/* Price & Unit — gated when not identified */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono">
-                      <PricingDisplay
-                        tariff={tariff}
-                        size="sm"
-                        showBudgetCode={false}
-                        className="items-end"
-                      />
+                      <AnimatePresence mode="wait">
+                        {isIdentified ? (
+                          <motion.div
+                            key="price"
+                            initial={pricesRevealed ? { opacity: 0, scale: 0.8 } : false}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                            className={pricesRevealed ? 'price-glow' : ''}
+                          >
+                            <PricingDisplay
+                              tariff={tariff}
+                              size="sm"
+                              showBudgetCode={false}
+                              className="items-end"
+                            />
+                          </motion.div>
+                        ) : (
+                          <motion.button
+                            key="locked"
+                            onClick={() => handleConfigure(tariff)}
+                            className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-[#1E5EFF] transition-colors cursor-pointer"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                          >
+                            <Lock className="w-3 h-3" />
+                            <span>{t('engagementGateViewPricing')}</span>
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
                     </td>
 
                     {/* Action Button */}
@@ -162,7 +219,7 @@ export const TariffTable: React.FC<TariffTableProps> = ({
                         className="text-[11px] font-mono gap-1"
                       >
                         <Plus className="w-3 h-3 text-[#1E5EFF]" />
-                        <span>Configurar</span>
+                        <span>{isIdentified ? t('tariffTableActionConfigure') : t('engagementGateViewPricing')}</span>
                       </Button>
                     </td>
                   </tr>
@@ -176,15 +233,26 @@ export const TariffTable: React.FC<TariffTableProps> = ({
         <div className="bg-[#050B18] text-white p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono border-t border-blue-900/50">
           <div className="flex items-center gap-2 text-slate-300">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Validade: 01/01/2026 a 31/12/2026 · Standard Price List V1 (ABS)</span>
+            <span>{t('tariffTableValidity')}</span>
           </div>
           <span className="text-[11px] text-slate-400">
-            {filteredTariffs.length} de {ABS_TARIFFS_2026.length} serviços tarifados listados
+            {t('tariffTableCountFiltered').replace('{filtered}', String(filteredTariffs.length)).replace('{total}', String(ABS_TARIFFS_2026.length))}
           </span>
         </div>
       </div>
 
-      {/* Configurator Modal */}
+      {/* Engagement Gate */}
+      <EngagementGate
+        isOpen={isGateOpen}
+        onClose={() => {
+          setIsGateOpen(false);
+          setPendingTariff(null);
+        }}
+        onUnlock={handleGateUnlock}
+        context="tariff"
+      />
+
+      {/* Configurator Modal — only opens after identification */}
       {configuringTariff && (
         <ServiceConfiguratorModal
           isOpen={true}

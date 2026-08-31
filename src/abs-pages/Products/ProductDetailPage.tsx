@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag, CheckCircle2, ShieldCheck, Plus, Minus, FileText } from 'lucide-react';
-import { PRODUCTS_DATA } from '../../data/products';
+import { ArrowLeft, ShoppingBag, Plus, Minus, Lock } from 'lucide-react';
 import { routes } from '../../lib/routes';
 import { useRequestCart } from '../../context/RequestContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
+import { EngagementGate } from '../../components/engagement/EngagementGate';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { addItem, items } = useRequestCart();
+  const { addItem, items, isIdentified } = useRequestCart();
+  const { t, productsData } = useLanguage();
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState('');
+  const [isGateOpen, setIsGateOpen] = useState(false);
 
-  const product = PRODUCTS_DATA.find((p) => p.slug === slug || p.id === slug || p.sku === slug);
+  const product = productsData.find((p) => p.slug === slug || p.id === slug || p.sku === slug);
 
   if (!product) {
     return <Navigate to={routes.products} replace />;
@@ -23,6 +25,15 @@ export const ProductDetailPage: React.FC = () => {
   const inCart = items.some((i) => i.type === 'product' && i.item.product.id === product.id);
 
   const handleAddToCart = () => {
+    if (isIdentified) {
+      addItem(product, quantity, notes);
+    } else {
+      setIsGateOpen(true);
+    }
+  };
+
+  const handleGateUnlock = () => {
+    setIsGateOpen(false);
     addItem(product, quantity, notes);
   };
 
@@ -36,7 +47,7 @@ export const ProductDetailPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500 hover:text-[#1E5EFF] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar ao Catálogo de Produtos</span>
+            <span>{t('productDetailBack')}</span>
           </Link>
         </div>
       </div>
@@ -65,7 +76,7 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="flex items-center gap-2 text-xs font-mono text-[#1E5EFF] font-bold uppercase">
                   <span>{product.categoryName}</span>
                   <span>·</span>
-                  <span>Origem: {product.origin}</span>
+                  <span>{t('productDetailOriginPrefix')} {product.origin}</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0A1F44] leading-tight">
@@ -93,46 +104,60 @@ export const ProductDetailPage: React.FC = () => {
               <div className="p-6 bg-slate-50 border border-slate-200 rounded-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">
-                    Disponibilidade:
+                    {t('productDetailAvailabilityLabel')}
                   </span>
                   <span className="text-xs font-bold font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-200">
                     {product.availability}
                   </span>
                 </div>
 
-                {/* Quantity */}
-                <div className="flex items-center gap-4">
-                  <span className="text-xs font-bold text-[#0A1F44] uppercase tracking-wider">
-                    Quantidade Requerida:
-                  </span>
-                  <div className="inline-flex items-center border border-slate-300 rounded-sm bg-white">
-                    <button
-                      onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                      className="p-2 text-slate-600 hover:text-[#1E5EFF] cursor-pointer"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="px-4 text-sm font-mono font-bold text-[#0A1F44] select-none">
-                      {quantity}
-                    </span>
-                    <button
-                      onClick={() => setQuantity((prev) => prev + 1)}
-                      className="p-2 text-slate-600 hover:text-[#1E5EFF] cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+                {isIdentified ? (
+                  <>
+                    {/* Quantity */}
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs font-bold text-[#0A1F44] uppercase tracking-wider">
+                        {t('productDetailQuantityLabel')}
+                      </span>
+                      <div className="inline-flex items-center border border-slate-300 rounded-sm bg-white">
+                        <button
+                          onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                          className="p-2 text-slate-600 hover:text-[#1E5EFF] cursor-pointer"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="px-4 text-sm font-mono font-bold text-[#0A1F44] select-none">
+                          {quantity}
+                        </span>
+                        <button
+                          onClick={() => setQuantity((prev) => prev + 1)}
+                          className="p-2 text-slate-600 hover:text-[#1E5EFF] cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
 
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={handleAddToCart}
-                  className="w-full justify-center"
-                  leftIcon={<ShoppingBag className="w-4 h-4" />}
-                >
-                  {inCart ? 'Adicionar Mais à Solicitação' : 'Adicionar ao Cesto de Cotação (RFQ)'}
-                </Button>
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={() => addItem(product, quantity, notes)}
+                      className="w-full justify-center"
+                      leftIcon={<ShoppingBag className="w-4 h-4" />}
+                    >
+                      {inCart ? t('productDetailAddMore') : t('productDetailAddToCart')}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handleAddToCart}
+                    className="w-full justify-center gap-2"
+                  >
+                    <Lock className="w-4 h-4 text-[#1E5EFF]" />
+                    <span>{t('engagementGateViewPricing')}</span>
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -144,10 +169,10 @@ export const ProductDetailPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-6">
           <div className="space-y-1">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#1E5EFF]">
-              FOLHA DE ESPECIFICAÇÃO
+              {t('productDetailSpecsEyebrow')}
             </span>
             <h2 className="text-2xl font-bold text-[#0A1F44]">
-              Especificações Técnicas Detalhadas
+              {t('productDetailSpecsTitle')}
             </h2>
           </div>
 
@@ -169,6 +194,14 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Engagement Gate */}
+      <EngagementGate
+        isOpen={isGateOpen}
+        onClose={() => setIsGateOpen(false)}
+        onUnlock={handleGateUnlock}
+        context="product"
+      />
     </div>
   );
 };

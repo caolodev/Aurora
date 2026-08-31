@@ -15,7 +15,7 @@ export const PricingDisplay: React.FC<PricingDisplayProps> = ({
   size = 'md',
   showBudgetCode = true,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const unitLabel = tariff.unitLocalized?.[language] || tariff.unit;
 
   const renderPriceFormatted = () => {
@@ -24,7 +24,7 @@ export const PricingDisplay: React.FC<PricingDisplayProps> = ({
       case 'percentage_outlays':
         return `${tariff.price.toFixed(2)}%`;
       case 'as_per_receipt':
-        return 'Sob Consulta';
+        return t('pricingAsPerReceipt');
       default:
         return `USD ${tariff.price >= 1 ? tariff.price.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : tariff.price.toFixed(2)}`;
     }
@@ -52,10 +52,10 @@ export const PricingDisplay: React.FC<PricingDisplayProps> = ({
       {(tariff.minimumPrice || tariff.maximumPrice) && (
         <div className="text-[10.5px] text-slate-400 mt-0.5 flex items-center gap-2">
           {tariff.minimumPrice && (
-            <span>Mín: USD {tariff.minimumPrice.toLocaleString()}</span>
+            <span>{t('pricingMin')} USD {tariff.minimumPrice.toLocaleString()}</span>
           )}
           {tariff.maximumPrice && (
-            <span>Máx: USD {tariff.maximumPrice.toLocaleString()}</span>
+            <span>{t('pricingMax')} USD {tariff.maximumPrice.toLocaleString()}</span>
           )}
         </div>
       )}

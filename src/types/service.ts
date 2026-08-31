@@ -36,6 +36,7 @@ export interface ServiceItem {
     fr: string;
   };
   relatedTariffs?: TariffItem[];
+  tariffCount?: number; // Number of tariffs in this service
 }
 
 export interface TransportStep {
@@ -54,4 +55,21 @@ export interface OperationalAsset {
   description: string;
   icon: string;
   features: string[];
+}
+
+// Flat/localized version used by LanguageContext.servicesData (legacy)
+export interface ServiceItemLocalized {
+  id: string;
+  number: string;
+  slug: string;
+  title: string;
+  shortDesc: string;
+  fullDesc: string;
+  image: string;
+  iconName: string;
+  capabilities: string[];
+  standards: string[];
+  equipmentTypes: string[];
+  keyBenefit: string;
+  category?: 'marine' | 'land' | 'project' | 'heavy' | 'storage' | 'emergency';
 }

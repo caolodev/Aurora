@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Phone, ShieldCheck, ShoppingBag, X } from 'lucide-react';
-import { NAVIGATION_DATA, MegaMenuLink } from '../../data/navigation';
+import { getNavigationData, MegaMenuLink } from '../../data/navigation';
 import { routes } from '../../lib/routes';
 import { Language } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,8 +19,9 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
   onClose,
   onOpenQuote,
 }) => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const { totalCount, setIsDrawerOpen } = useRequestCart();
+  const NAVIGATION_DATA = getNavigationData(language);
 
   const [companyOpen, setCompanyOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -41,7 +42,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
         <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-[#0A1F44] text-white">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-              Idioma / Lang:
+              {t('mobileLangLabel')}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-mono font-bold">
               {languages.map((lng, idx) => (
@@ -65,7 +66,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 text-slate-300 hover:text-white rounded-sm hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Fechar menu"
+            aria-label={t('ariaCloseMenu')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,7 +79,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
           >
-            <span>Início</span>
+            <span>{t('navHome')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </NavLink>
 
@@ -88,7 +89,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               onClick={() => setCompanyOpen(!companyOpen)}
               className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100 text-left cursor-pointer"
             >
-              <span>Empresa</span>
+              <span>{t('navCompany')}</span>
               <ChevronDown
                 className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
                   companyOpen ? 'rotate-180 text-[#1E5EFF]' : ''
@@ -120,7 +121,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               onClick={() => setServicesOpen(!servicesOpen)}
               className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100 text-left cursor-pointer"
             >
-              <span>Serviços</span>
+              <span>{t('navServices')}</span>
               <ChevronDown
                 className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
                   servicesOpen ? 'rotate-180 text-[#1E5EFF]' : ''
@@ -134,7 +135,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
                   onClick={handleLinkClick}
                   className="block px-3 py-2 text-xs font-bold text-[#1E5EFF]"
                 >
-                  → Ver Todos os Serviços
+                  {t('mobileViewAllServices')}
                 </Link>
                 {(() => {
                   const links = NAVIGATION_DATA.services.categories.flatMap((cat) => cat.links) as MegaMenuLink[];
@@ -159,7 +160,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               onClick={() => setBusinessOpen(!businessOpen)}
               className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100 text-left cursor-pointer"
             >
-              <span>Negócios</span>
+              <span>{t('navBusiness')}</span>
               <ChevronDown
                 className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
                   businessOpen ? 'rotate-180 text-[#1E5EFF]' : ''
@@ -173,7 +174,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
                   onClick={handleLinkClick}
                   className="block px-3 py-2 text-xs font-bold text-[#1E5EFF]"
                 >
-                  → Cobertura da Cadeia de Valor
+                  {t('mobileBusinessCoverage')}
                 </Link>
                 {(() => {
                   const links = NAVIGATION_DATA.business.categories.flatMap((cat) => cat.links) as MegaMenuLink[];
@@ -197,7 +198,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
           >
-            <span>Projetos & Estudos de Caso</span>
+            <span>{t('mobileProjectsCases')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </NavLink>
 
@@ -207,7 +208,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
           >
             <span className="flex items-center gap-2">
-              <span>Catálogo de Produtos</span>
+              <span>{t('mobileProductsCatalog')}</span>
               <span className="text-[10px] px-1.5 py-0.2 bg-blue-50 text-[#1E5EFF] rounded-sm font-mono">
                 RFQ
               </span>
@@ -220,7 +221,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
           >
-            <span>Insights & Notícias</span>
+            <span>{t('mobileInsightsNews')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </NavLink>
 
@@ -229,7 +230,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50 border-b border-slate-100"
           >
-            <span>Carreiras & Oportunidades</span>
+            <span>{t('mobileCareersOpportunities')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </NavLink>
 
@@ -238,7 +239,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#0A1F44] hover:bg-slate-50"
           >
-            <span>Contactos & Bases</span>
+            <span>{t('mobileContactsBases')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </NavLink>
         </div>
@@ -256,7 +257,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               className="flex-1"
               leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
             >
-              Cesta ({totalCount})
+              {t('mobileCartLabel')} ({totalCount})
             </Button>
 
             <Button
@@ -268,7 +269,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               }}
               className="flex-1"
             >
-              Cotação Rápida
+              {t('mobileQuickQuote')}
             </Button>
           </div>
 
@@ -278,7 +279,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               className="text-xs font-semibold text-slate-600 hover:text-[#1E5EFF] inline-flex items-center gap-1.5"
             >
               <Phone className="w-3.5 h-3.5 text-[#1E5EFF]" />
-              <span>Plantão Hot-Shot 24h: +244 923 000 000</span>
+              <span>{t('mobileHotshotLabel')} +244 923 000 000</span>
             </a>
           </div>
         </div>
